@@ -4,8 +4,8 @@
   "description": "Track EUR & INR expenses, savings destinations, salaries, and reducing-balance EMIs.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#020617",
-  "theme_color": "#059669",
+  "background_color": "#0B0B0C",
+  "theme_color": "#C6F432",
   "icons": [
     {
       "src": "./favicon.svg",

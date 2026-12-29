@@ -90,10 +90,10 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
           <div className="mt-1 text-2xl font-bold text-white">
             {formatMoney(combinedTotalDisplay, displayCurrency)}
           </div>
-          <p className="text-xs text-slate-400">Rate: 1 EUR = ₹{eurToInrRate}</p>
+          <p className="text-xs text-zinc-400">Rate: 1 EUR = ₹{eurToInrRate}</p>
         </div>
         <div>
-          <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+          <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
             Saved in Euros (€)
           </span>
           <div className="mt-1 text-xl font-bold text-sky-400">
@@ -101,7 +101,7 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
           </div>
         </div>
         <div>
-          <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+          <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
             Saved in Indian Rupees (₹)
           </span>
           <div className="mt-1 text-xl font-bold text-emerald-400">
@@ -113,7 +113,7 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
       {/* Create New Savings Destination */}
       <form
         onSubmit={handleCreate}
-        className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5"
+        className="rounded-2xl border border-white/10 bg-[#131316] animate-reveal p-5"
       >
         <div className="mb-4 flex items-center gap-2">
           <Target className="h-5 w-5 text-amber-400" />
@@ -122,19 +122,19 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
-            <label className="mb-1 block text-xs text-slate-400">Destination Name</label>
+            <label className="mb-1 block text-xs text-zinc-400">Destination Name</label>
             <input
               type="text"
               placeholder="e.g., Emergency Fund, Trip to India, New Laptop"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+              className="w-full rounded-xl border border-white/15 bg-[#0B0B0C] px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs text-slate-400">Target Amount</label>
+            <label className="mb-1 block text-xs text-zinc-400">Target Amount</label>
             <div className="flex gap-2">
               <input
                 type="number"
@@ -144,12 +144,12 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
                 value={targetAmount}
                 onChange={(e) => setTargetAmount(e.target.value)}
                 required
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+                className="w-full rounded-xl border border-white/15 bg-[#0B0B0C] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
               />
               <select
                 value={targetCurrency}
                 onChange={(e) => setTargetCurrency(e.target.value as Currency)}
-                className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none"
+                className="rounded-xl border border-white/15 bg-[#0B0B0C] px-2.5 py-2 text-sm text-white focus:border-amber-500 focus:outline-none"
               >
                 <option value="EUR">EUR</option>
                 <option value="INR">INR</option>
@@ -158,17 +158,17 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs text-slate-400">Target Date (Optional)</label>
+            <label className="mb-1 block text-xs text-zinc-400">Target Date (Optional)</label>
             <input
               type="date"
               value={deadline}
               onChange={(e) => setDeadline(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-500 focus:outline-none"
+              className="w-full rounded-xl border border-white/15 bg-[#0B0B0C] px-3 py-2 text-sm text-white focus:border-amber-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs text-slate-400">Starting EUR (€)</label>
+            <label className="mb-1 block text-xs text-zinc-400">Starting EUR (€)</label>
             <input
               type="number"
               step="any"
@@ -176,12 +176,12 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
               placeholder="0"
               value={initialEur}
               onChange={(e) => setInitialEur(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+              className="w-full rounded-xl border border-white/15 bg-[#0B0B0C] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs text-slate-400">Starting INR (₹)</label>
+            <label className="mb-1 block text-xs text-zinc-400">Starting INR (₹)</label>
             <input
               type="number"
               step="any"
@@ -189,18 +189,18 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
               placeholder="0"
               value={initialInr}
               onChange={(e) => setInitialInr(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+              className="w-full rounded-xl border border-white/15 bg-[#0B0B0C] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
             />
           </div>
 
           <div className="lg:col-span-2">
-            <label className="mb-1 block text-xs text-slate-400">Notes (Optional)</label>
+            <label className="mb-1 block text-xs text-zinc-400">Notes (Optional)</label>
             <input
               type="text"
               placeholder="e.g., Combining EU savings + Indian bank FD"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+              className="w-full rounded-xl border border-white/15 bg-[#0B0B0C] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
             />
           </div>
         </div>
@@ -217,7 +217,7 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
       {/* Goals Grid */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {goals.length === 0 ? (
-          <div className="col-span-full rounded-2xl border border-dashed border-slate-800 py-12 text-center text-sm text-slate-500">
+          <div className="col-span-full rounded-2xl border border-dashed border-white/10 py-12 text-center text-sm text-zinc-500">
             No savings destinations yet. Create one above!
           </div>
         ) : (
@@ -234,7 +234,7 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
                 className={`rounded-2xl border p-5 transition ${
                   isComplete
                     ? 'border-emerald-500/40 bg-emerald-950/15'
-                    : 'border-slate-800 bg-slate-900/80'
+                    : 'border-white/10 bg-[#131316] animate-reveal'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -243,9 +243,9 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
                       <PiggyBank className="h-5 w-5 text-amber-400" />
                       <h3 className="text-lg font-bold text-white">{goal.name}</h3>
                     </div>
-                    {goal.notes && <p className="mt-0.5 text-xs text-slate-400">{goal.notes}</p>}
+                    {goal.notes && <p className="mt-0.5 text-xs text-zinc-400">{goal.notes}</p>}
                     {goal.deadline && (
-                      <p className="mt-0.5 text-[11px] text-slate-500">Target date: {goal.deadline}</p>
+                      <p className="mt-0.5 text-[11px] text-zinc-500">Target date: {goal.deadline}</p>
                     )}
                   </div>
 
@@ -259,7 +259,7 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
                         setEditDeadline(goal.deadline || '');
                       }}
                       title="Edit target"
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                      className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -269,7 +269,7 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
                       className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold ${
                         isComplete
                           ? 'bg-emerald-500/20 text-emerald-300'
-                          : 'border border-slate-700 text-slate-300 hover:bg-slate-800'
+                          : 'border border-white/15 text-zinc-300 hover:bg-white/10'
                       }`}
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
@@ -277,7 +277,7 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
                     </button>
                     <button
                       onClick={() => onDeleteGoal(goal.id)}
-                      className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-500/10 hover:text-rose-400"
+                      className="rounded-lg p-1.5 text-zinc-500 hover:bg-rose-500/10 hover:text-rose-400"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -285,13 +285,13 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
                 </div>
 
                 {editingGoalId === goal.id && (
-                  <div className="mt-3 grid grid-cols-1 gap-2 rounded-xl border border-amber-500/30 bg-slate-950/80 p-3 text-xs sm:grid-cols-2">
+                  <div className="mt-3 grid grid-cols-1 gap-2 rounded-xl border border-amber-500/30 bg-[#0B0B0C]/80 p-3 text-xs sm:grid-cols-2">
                     <input
                       type="text"
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
                       placeholder="Target name"
-                      className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                      className="rounded-lg border border-white/15 bg-[#131316] px-2.5 py-1.5 text-white"
                     />
                     <div className="flex gap-1.5">
                       <input
@@ -300,12 +300,12 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
                         min="1"
                         value={editTarget}
                         onChange={(e) => setEditTarget(e.target.value)}
-                        className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                        className="w-full rounded-lg border border-white/15 bg-[#131316] px-2.5 py-1.5 text-white"
                       />
                       <select
                         value={editCurrency}
                         onChange={(e) => setEditCurrency(e.target.value as Currency)}
-                        className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-white"
+                        className="rounded-lg border border-white/15 bg-[#131316] px-2 py-1.5 text-white"
                       >
                         <option value="EUR">EUR</option>
                         <option value="INR">INR</option>
@@ -315,13 +315,13 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
                       type="date"
                       value={editDeadline}
                       onChange={(e) => setEditDeadline(e.target.value)}
-                      className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                      className="rounded-lg border border-white/15 bg-[#131316] px-2.5 py-1.5 text-white"
                     />
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setEditingGoalId(null)}
-                        className="rounded-lg border border-slate-700 px-3 py-1 text-slate-300"
+                        className="rounded-lg border border-white/15 px-3 py-1 text-zinc-300"
                       >
                         Cancel
                       </button>
@@ -353,11 +353,11 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
                     <span className="text-xl font-bold text-white">
                       {formatMoney(savedTarget, goal.targetCurrency)}
                     </span>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-zinc-400">
                       of {formatMoney(goal.targetAmount, goal.targetCurrency)} ({pct}%)
                     </span>
                   </div>
-                  <div className="h-3 w-full overflow-hidden rounded-full bg-slate-800">
+                  <div className="h-3 w-full overflow-hidden rounded-full bg-white/10">
                     <div
                       className={`h-full rounded-full transition-all ${
                         isComplete
@@ -367,7 +367,7 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-slate-400">
+                  <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-zinc-400">
                     <span>
                       Breakdown: <strong className="text-sky-300">{formatMoney(goal.savedEur, 'EUR')}</strong> +{' '}
                       <strong className="text-emerald-300">{formatMoney(goal.savedInr, 'INR')}</strong>
@@ -379,7 +379,7 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
                 </div>
 
                 {/* Add Money to Goal */}
-                <div className="mt-4 flex gap-2 border-t border-slate-800 pt-4">
+                <div className="mt-4 flex gap-2 border-t border-white/10 pt-4">
                   <input
                     type="number"
                     step="any"
@@ -389,7 +389,7 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
                     onChange={(e) =>
                       setDepositAmount((prev) => ({ ...prev, [goal.id]: e.target.value }))
                     }
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                    className="w-full rounded-xl border border-white/15 bg-[#0B0B0C] px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
                   />
                   <select
                     value={depCur}
@@ -399,7 +399,7 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
                         [goal.id]: e.target.value as Currency,
                       }))
                     }
-                    className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                    className="rounded-xl border border-white/15 bg-[#0B0B0C] px-2.5 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
                   >
                     <option value="EUR">EUR (€)</option>
                     <option value="INR">INR (₹)</option>
@@ -413,7 +413,7 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
                         setDepositAmount((prev) => ({ ...prev, [goal.id]: '' }));
                       }
                     }}
-                    className="shrink-0 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
+                    className="shrink-0 rounded-xl bg-[#C6F432] px-4 py-2 text-xs font-bold text-[#0B0B0C] hover:brightness-110"
                   >
                     + Deposit
                   </button>

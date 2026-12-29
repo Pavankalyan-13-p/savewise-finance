@@ -37,6 +37,7 @@ import { OverviewTab } from './components/OverviewTab';
 import { EmiTab } from './components/EmiTab';
 import { SavingsTab } from './components/SavingsTab';
 import { SalaryBudgetTab } from './components/SalaryBudgetTab';
+import { PondRippleLayer } from './components/PondRipple';
 
 type Tab = 'overview' | 'emi' | 'savings' | 'salary';
 
@@ -76,7 +77,7 @@ export function App() {
   const [state, setState] = useState<AppState>(() => loadState());
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [showSettings, setShowSettings] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toasts, setToasts] = useState<{ id: number; msg: string }[]>([]);
   const [syncInput, setSyncInput] = useState('');
 
   // Floating Quick-Add Expense Modal
@@ -89,14 +90,12 @@ export function App() {
   const [fabNotes, setFabNotes] = useState('');
 
   const notify = (msg: string) => {
-    setToast(msg);
+    const id = Date.now() + Math.random();
+    setToasts((prev) => [...prev.slice(-2), { id, msg }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 2600);
   };
-
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(null), 2600);
-    return () => clearTimeout(t);
-  }, [toast]);
 
   useEffect(() => {
     saveState(state);
@@ -545,33 +544,44 @@ export function App() {
     ['salary', 'Salary & Budgets', 'Salary', Sliders],
   ];
 
+  const activeTabIndex = Math.max(0, navItems.findIndex(([id]) => id === activeTab));
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-[#0B0B0C] text-[#FFFFFF]">
+      <PondRippleLayer />
+
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0B0B0C]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 font-bold text-slate-950 shadow-lg shadow-emerald-500/20">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#C6F432] font-black text-[#0B0B0C] shadow-lg shadow-[#C6F432]/20">
               S
             </div>
             <div>
-              <h1 className="text-base font-bold tracking-tight text-white">SaveWise</h1>
-              <p className="hidden text-[11px] text-slate-400 sm:block">
+              <h1 className="text-base font-bold tracking-tight text-[#FFFFFF]">SaveWise</h1>
+              <p className="hidden text-[11px] text-zinc-400 sm:block">
                 EUR (€) & INR (₹) Finance & EMI Tracker
               </p>
             </div>
           </div>
 
-          {/* Desktop Navigation Tabs */}
-          <nav className="hidden items-center gap-1 rounded-xl border border-slate-800 bg-slate-900/90 p-1 md:flex">
+          {/* Desktop Sliding Navigation Tabs */}
+          <nav className="relative hidden grid-cols-4 items-center rounded-xl border border-white/10 bg-[#131316] p-1 md:grid">
+            <span
+              style={{
+                width: 'calc(25% - 4px)',
+                transform: `translateX(calc(${activeTabIndex * 100}% + ${activeTabIndex * 2.5}px))`,
+              }}
+              className="pointer-events-none absolute left-1 top-1 bottom-1 rounded-lg bg-[#C6F432] shadow-sm transition-transform duration-300 ease-out"
+            />
             {navItems.map(([id, label, , Icon]) => (
               <button
                 key={id}
                 onClick={() => setActiveTab(id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   activeTab === id
-                    ? 'bg-emerald-600 text-white shadow'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'text-[#0B0B0C]'
+                    : 'text-zinc-400 hover:text-[#FFFFFF]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -582,15 +592,15 @@ export function App() {
 
           {/* Currency & Settings */}
           <div className="flex items-center gap-2">
-            <div className="flex items-center rounded-xl border border-slate-800 bg-slate-900 p-0.5 text-xs">
+            <div className="flex items-center rounded-xl border border-white/10 bg-[#131316] p-0.5 text-xs">
               {(['EUR', 'INR'] as Currency[]).map((cur) => (
                 <button
                   key={cur}
                   onClick={() => setState((p) => ({ ...p, displayCurrency: cur }))}
                   className={`rounded-lg px-2.5 py-1 font-semibold transition ${
                     state.displayCurrency === cur
-                      ? 'bg-slate-700 text-white'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-[#C6F432] text-[#0B0B0C]'
+                      : 'text-zinc-400 hover:text-[#FFFFFF]'
                   }`}
                 >
                   {cur === 'EUR' ? '€ EUR' : '₹ INR'}
@@ -600,7 +610,7 @@ export function App() {
 
             <button
               onClick={() => setShowSettings((v) => !v)}
-              className="rounded-xl border border-slate-800 bg-slate-900 p-2 text-slate-300 hover:bg-slate-800 hover:text-white"
+              className="rounded-xl border border-white/10 bg-[#131316] p-2 text-zinc-300 hover:border-[#C6F432]/40 hover:text-[#FFFFFF]"
               title="Settings, Sync & Backup"
             >
               <Settings className="h-4 w-4" />
@@ -610,11 +620,11 @@ export function App() {
 
         {/* Settings & Device Sync Bar */}
         {showSettings && (
-          <div className="border-t border-slate-800 bg-slate-900/95 px-4 py-3.5 sm:px-6">
+          <div className="border-t border-white/10 bg-[#131316]/95 px-4 py-3.5 sm:px-6">
             <div className="mx-auto flex max-w-7xl flex-col gap-3 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-slate-400">Exchange Rate: 1 EUR =</span>
+                  <span className="text-zinc-400">Exchange Rate: 1 EUR =</span>
                   <input
                     type="number"
                     step="0.1"
@@ -626,31 +636,31 @@ export function App() {
                         setState((p) => ({ ...p, eurToInrRate: v }));
                       }
                     }}
-                    className="w-20 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-white"
+                    className="w-20 rounded-lg border border-white/15 bg-[#0B0B0C] px-2 py-1 text-[#FFFFFF]"
                   />
-                  <span className="text-slate-400">INR</span>
+                  <span className="text-zinc-400">INR</span>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={handleCopySyncCode}
-                    className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 font-semibold text-emerald-300 hover:bg-emerald-500/20"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#C6F432]/40 bg-[#C6F432]/15 px-3 py-1.5 font-semibold text-[#C6F432] hover:bg-[#C6F432]/25"
                   >
                     <Copy className="h-3.5 w-3.5" /> Copy Sync Code
                   </button>
                   <button
                     onClick={exportCsv}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-3 py-1.5 text-slate-200 hover:bg-slate-800"
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-3 py-1.5 text-zinc-200 hover:bg-white/5"
                   >
                     <Download className="h-3.5 w-3.5" /> Export CSV
                   </button>
                   <button
                     onClick={exportJson}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-3 py-1.5 text-slate-200 hover:bg-slate-800"
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-3 py-1.5 text-zinc-200 hover:bg-white/5"
                   >
                     <Download className="h-3.5 w-3.5" /> Backup JSON
                   </button>
-                  <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-700 px-3 py-1.5 text-slate-200 hover:bg-slate-800">
+                  <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/10 px-3 py-1.5 text-zinc-200 hover:bg-white/5">
                     <Upload className="h-3.5 w-3.5" /> Restore JSON
                     <input type="file" accept=".json" onChange={importJson} className="hidden" />
                   </label>
@@ -660,7 +670,7 @@ export function App() {
                       setShowSettings(false);
                       notify('Loaded demo data');
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-3 py-1.5 text-amber-300 hover:bg-slate-800"
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-3 py-1.5 text-[#C6F432] hover:bg-white/5"
                   >
                     <RotateCcw className="h-3.5 w-3.5" /> Load Demo
                   </button>
@@ -678,20 +688,20 @@ export function App() {
               </div>
 
               {/* Quick Paste Sync Code */}
-              <div className="flex flex-wrap items-center gap-2 border-t border-slate-800 pt-2.5">
-                <span className="text-slate-400">Sync from another device:</span>
+              <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-2.5">
+                <span className="text-zinc-400">Sync from another device:</span>
                 <input
                   type="text"
                   placeholder="Paste Sync Code here..."
                   value={syncInput}
                   onChange={(e) => setSyncInput(e.target.value)}
-                  className="min-w-[200px] flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                  className="min-w-[200px] flex-1 rounded-lg border border-white/15 bg-[#0B0B0C] px-3 py-1.5 text-xs text-[#FFFFFF] placeholder-zinc-500 focus:border-[#C6F432] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleApplySyncCode}
                   disabled={!syncInput.trim()}
-                  className="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-500 disabled:opacity-40"
+                  className="rounded-lg bg-[#C6F432] px-3 py-1.5 font-semibold text-[#0B0B0C] hover:brightness-110 disabled:opacity-40"
                 >
                   Apply Sync
                 </button>
@@ -766,13 +776,13 @@ export function App() {
           setShowFabModal(true);
         }}
         title="Quick Add Expense"
-        className="fixed bottom-20 right-4 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-emerald-500 text-slate-950 shadow-xl shadow-emerald-500/30 transition hover:scale-105 hover:bg-emerald-400 md:bottom-6 md:right-6"
+        className="fixed bottom-20 right-4 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-[#C6F432] text-[#0B0B0C] shadow-xl shadow-[#C6F432]/25 transition hover:scale-105 hover:brightness-110 md:bottom-6 md:right-6"
       >
         <Plus className="h-6 w-6 stroke-[2.5]" />
       </button>
 
       {/* Mobile Bottom Navigation Bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-800 bg-slate-950/95 backdrop-blur-md md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#0B0B0C]/95 backdrop-blur-md md:hidden">
         <div className="grid grid-cols-4">
           {navItems.map(([id, , shortLabel, Icon]) => {
             const active = activeTab === id;
@@ -781,10 +791,10 @@ export function App() {
                 key={id}
                 onClick={() => setActiveTab(id)}
                 className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium transition ${
-                  active ? 'text-emerald-400' : 'text-slate-400 hover:text-slate-200'
+                  active ? 'text-[#C6F432]' : 'text-zinc-400 hover:text-[#FFFFFF]'
                 }`}
               >
-                <Icon className={`h-5 w-5 ${active ? 'text-emerald-400' : ''}`} />
+                <Icon className={`h-5 w-5 ${active ? 'text-[#C6F432]' : ''}`} />
                 <span>{shortLabel}</span>
               </button>
             );
@@ -794,17 +804,17 @@ export function App() {
 
       {/* Quick-Add Expense Modal */}
       {showFabModal && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-xs sm:items-center sm:p-4">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-xs sm:items-center sm:p-4">
           <form
             onSubmit={handleFabSubmit}
-            className="w-full max-w-md rounded-t-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl sm:rounded-2xl"
+            className="w-full max-w-md rounded-t-2xl border border-white/15 bg-[#131316] p-5 shadow-2xl sm:rounded-2xl"
           >
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-base font-bold text-white">Quick Add Expense</h3>
+              <h3 className="text-base font-bold text-[#FFFFFF]">Quick Add Expense</h3>
               <button
                 type="button"
                 onClick={() => setShowFabModal(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/5 hover:text-[#FFFFFF]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -817,7 +827,7 @@ export function App() {
                 onChange={(e) => setFabTitle(e.target.value)}
                 required
                 autoFocus
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-xl border border-white/15 bg-[#0B0B0C] px-3.5 py-2.5 text-sm text-[#FFFFFF] placeholder-zinc-500 focus:border-[#C6F432] focus:outline-none"
               />
               <div className="flex gap-2">
                 <input
@@ -828,12 +838,12 @@ export function App() {
                   value={fabAmount}
                   onChange={(e) => setFabAmount(e.target.value)}
                   required
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-xl border border-white/15 bg-[#0B0B0C] px-3.5 py-2.5 text-sm text-[#FFFFFF] placeholder-zinc-500 focus:border-[#C6F432] focus:outline-none"
                 />
                 <select
                   value={fabCurrency}
                   onChange={(e) => setFabCurrency(e.target.value as Currency)}
-                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                  className="rounded-xl border border-white/15 bg-[#0B0B0C] px-3 py-2.5 text-sm text-[#FFFFFF] focus:border-[#C6F432] focus:outline-none"
                 >
                   <option value="EUR">EUR (€)</option>
                   <option value="INR">INR (₹)</option>
@@ -843,7 +853,7 @@ export function App() {
                 <select
                   value={fabCategory}
                   onChange={(e) => setFabCategory(e.target.value as ExpenseCategory)}
-                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                  className="rounded-xl border border-white/15 bg-[#0B0B0C] px-3 py-2.5 text-xs text-[#FFFFFF] focus:border-[#C6F432] focus:outline-none"
                 >
                   {EXPENSE_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -855,7 +865,7 @@ export function App() {
                   type="date"
                   value={fabDate}
                   onChange={(e) => setFabDate(e.target.value)}
-                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                  className="rounded-xl border border-white/15 bg-[#0B0B0C] px-3 py-2.5 text-xs text-[#FFFFFF] focus:border-[#C6F432] focus:outline-none"
                 />
               </div>
               <input
@@ -863,20 +873,20 @@ export function App() {
                 placeholder="Notes (optional)"
                 value={fabNotes}
                 onChange={(e) => setFabNotes(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-xl border border-white/15 bg-[#0B0B0C] px-3.5 py-2.5 text-sm text-[#FFFFFF] placeholder-zinc-500 focus:border-[#C6F432] focus:outline-none"
               />
             </div>
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowFabModal(false)}
-                className="rounded-xl border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
+                className="rounded-xl border border-white/15 px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-white/5"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="rounded-xl bg-emerald-600 px-5 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
+                className="rounded-xl bg-[#C6F432] px-5 py-2 text-xs font-bold text-[#0B0B0C] hover:brightness-110"
               >
                 Save Expense
               </button>
@@ -885,11 +895,18 @@ export function App() {
         </div>
       )}
 
-      {/* Action Toast */}
-      {toast && (
-        <div className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-emerald-500/30 bg-slate-900 px-4 py-2 text-xs font-medium text-white shadow-xl md:bottom-6">
-          <Check className="h-3.5 w-3.5 text-emerald-400" />
-          <span>{toast}</span>
+      {/* Stacked Action Toasts */}
+      {toasts.length > 0 && (
+        <div className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-1.5 md:bottom-6">
+          {toasts.map((t) => (
+            <div
+              key={t.id}
+              className="animate-reveal flex items-center gap-2 rounded-full border border-[#C6F432]/35 bg-[#131316] px-4 py-2 text-xs font-medium text-[#FFFFFF] shadow-xl"
+            >
+              <Check className="animate-check-draw h-3.5 w-3.5 text-[#C6F432]" />
+              <span>{t.msg}</span>
+            </div>
+          ))}
         </div>
       )}
     </div>

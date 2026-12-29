@@ -182,13 +182,13 @@ export const EmiTab: React.FC<EmiTabProps> = ({
       {/* Monthly Normal EMI vs Pre-EMI Outflow Box */}
       <div className="grid grid-cols-1 gap-4 rounded-2xl border border-violet-500/25 bg-gradient-to-r from-slate-900 via-slate-900 to-violet-950/25 p-5 sm:grid-cols-3">
         <div>
-          <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+          <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
             Normal EMIs / Month
           </span>
           <div className="mt-1 text-2xl font-bold text-white">
             {formatMoney(monthlySummary.normalDisplay, displayCurrency)}
           </div>
-          <p className="mt-0.5 text-xs text-slate-400">
+          <p className="mt-0.5 text-xs text-zinc-400">
             {monthlySummary.normalInr > 0 ? formatMoney(monthlySummary.normalInr, 'INR') : ''}
             {monthlySummary.normalInr > 0 && monthlySummary.normalEur > 0 ? ' + ' : ''}
             {monthlySummary.normalEur > 0 ? formatMoney(monthlySummary.normalEur, 'EUR') : ''}
@@ -203,7 +203,7 @@ export const EmiTab: React.FC<EmiTabProps> = ({
           <div className="mt-1 text-2xl font-bold text-amber-400">
             {formatMoney(monthlySummary.preEmiDisplay, displayCurrency)}
           </div>
-          <p className="mt-0.5 text-xs text-slate-400">
+          <p className="mt-0.5 text-xs text-zinc-400">
             {monthlySummary.preInr > 0 ? formatMoney(monthlySummary.preInr, 'INR') : ''}
             {monthlySummary.preInr > 0 && monthlySummary.preEur > 0 ? ' + ' : ''}
             {monthlySummary.preEur > 0 ? formatMoney(monthlySummary.preEur, 'EUR') : ''}
@@ -218,7 +218,7 @@ export const EmiTab: React.FC<EmiTabProps> = ({
           <div className="mt-1 text-2xl font-bold text-emerald-400">
             {formatMoney(monthlySummary.totalDisplay, displayCurrency)}
           </div>
-          <p className="mt-0.5 text-xs text-slate-400">
+          <p className="mt-0.5 text-xs text-zinc-400">
             Combined Pre-EMI + Normal EMI per month
           </p>
         </div>
@@ -228,7 +228,7 @@ export const EmiTab: React.FC<EmiTabProps> = ({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <form
           onSubmit={handleAdd}
-          className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-2"
+          className="rounded-2xl border border-white/10 bg-[#131316] animate-reveal p-5 lg:col-span-2"
         >
           <div className="mb-4 flex items-center gap-2">
             <CreditCard className="h-5 w-5 text-violet-400" />
@@ -237,19 +237,19 @@ export const EmiTab: React.FC<EmiTabProps> = ({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs text-slate-400">Loan Name</label>
+              <label className="mb-1 block text-xs text-zinc-400">Loan Name</label>
               <input
                 type="text"
                 placeholder="e.g., 4 Lakhs Personal Loan, Home Loan, Car EMI"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none"
+                className="w-full rounded-xl border border-white/15 bg-[#0B0B0C] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-slate-400">Loan Principal Amount</label>
+              <label className="mb-1 block text-xs text-zinc-400">Loan Principal Amount</label>
               <div className="flex gap-2">
                 <input
                   type="number"
@@ -258,12 +258,12 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                   value={principal}
                   onChange={(e) => setPrincipal(e.target.value)}
                   required
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
+                  className="w-full rounded-xl border border-white/15 bg-[#0B0B0C] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
                 />
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value as Currency)}
-                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
+                  className="rounded-xl border border-white/15 bg-[#0B0B0C] px-3 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
                 >
                   <option value="INR">INR (₹)</option>
                   <option value="EUR">EUR (€)</option>
@@ -272,7 +272,7 @@ export const EmiTab: React.FC<EmiTabProps> = ({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-slate-400">Annual Interest Rate (%)</label>
+              <label className="mb-1 block text-xs text-zinc-400">Annual Interest Rate (%)</label>
               <input
                 type="number"
                 step="0.01"
@@ -280,12 +280,12 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                 value={annualRate}
                 onChange={(e) => setAnnualRate(e.target.value)}
                 required
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
+                className="w-full rounded-xl border border-white/15 bg-[#0B0B0C] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-slate-400">Tenure (Months)</label>
+              <label className="mb-1 block text-xs text-zinc-400">Tenure (Months)</label>
               <input
                 type="number"
                 min="1"
@@ -293,17 +293,17 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                 value={tenureMonths}
                 onChange={(e) => setTenureMonths(e.target.value)}
                 required
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
+                className="w-full rounded-xl border border-white/15 bg-[#0B0B0C] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-slate-400">Start Date</label>
+              <label className="mb-1 block text-xs text-zinc-400">Start Date</label>
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
+                className="w-full rounded-xl border border-white/15 bg-[#0B0B0C] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
               />
             </div>
 
@@ -315,7 +315,7 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                     type="checkbox"
                     checked={isPreEmi}
                     onChange={(e) => setIsPreEmi(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-600 bg-slate-900 text-amber-500"
+                    className="h-4 w-4 rounded border-slate-600 bg-[#131316] text-amber-500"
                   />
                   Currently paying Pre-EMI (interest-only before main EMI starts)
                 </label>
@@ -328,7 +328,7 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                     placeholder={`Pre-EMI (e.g. 5000)`}
                     value={preEmiAmount}
                     onChange={(e) => setPreEmiAmount(e.target.value)}
-                    className="w-36 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+                    className="w-36 rounded-lg border border-white/15 bg-[#0B0B0C] px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
                   />
                   <input
                     type="number"
@@ -337,33 +337,33 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                     placeholder={`Main EMI (auto if blank)`}
                     value={mainEmiAmount}
                     onChange={(e) => setMainEmiAmount(e.target.value)}
-                    className="w-40 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none"
+                    className="w-40 rounded-lg border border-white/15 bg-[#0B0B0C] px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none"
                   />
-                  <label className="flex items-center gap-1 text-[11px] text-slate-400">
+                  <label className="flex items-center gap-1 text-[11px] text-zinc-400">
                     Pre-EMI Start
                     <input
                       type="date"
                       value={preEmiStartDate}
                       onChange={(e) => setPreEmiStartDate(e.target.value)}
-                      className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-300 focus:border-amber-500 focus:outline-none"
+                      className="rounded-lg border border-white/15 bg-[#0B0B0C] px-2 py-1 text-xs text-zinc-300 focus:border-amber-500 focus:outline-none"
                     />
                   </label>
-                  <label className="flex items-center gap-1 text-[11px] text-slate-400">
+                  <label className="flex items-center gap-1 text-[11px] text-zinc-400">
                     Pre-EMI End
                     <input
                       type="date"
                       value={preEmiEndDate}
                       onChange={(e) => setPreEmiEndDate(e.target.value)}
-                      className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-300 focus:border-amber-500 focus:outline-none"
+                      className="rounded-lg border border-white/15 bg-[#0B0B0C] px-2 py-1 text-xs text-zinc-300 focus:border-amber-500 focus:outline-none"
                     />
                   </label>
-                  <label className="flex items-center gap-1 text-[11px] text-slate-400">
+                  <label className="flex items-center gap-1 text-[11px] text-zinc-400">
                     Main EMI Start
                     <input
                       type="date"
                       value={emiStartDate}
                       onChange={(e) => setEmiStartDate(e.target.value)}
-                      className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-300 focus:border-amber-500 focus:outline-none"
+                      className="rounded-lg border border-white/15 bg-[#0B0B0C] px-2 py-1 text-xs text-zinc-300 focus:border-amber-500 focus:outline-none"
                     />
                   </label>
                 </div>
@@ -388,28 +388,28 @@ export const EmiTab: React.FC<EmiTabProps> = ({
             </span>
             <div className="mt-3 text-3xl font-bold text-white">
               {formatMoney(preview.monthlyEmi, currency)}
-              <span className="text-sm font-normal text-slate-400"> / month</span>
+              <span className="text-sm font-normal text-zinc-400"> / month</span>
             </div>
             <div className="mt-1 text-xs text-amber-300">
               Pre-EMI (interest-only): {formatMoney(preview.monthlyPreEmi, currency)} / month
             </div>
           </div>
 
-          <div className="mt-6 space-y-2.5 border-t border-slate-800 pt-4 text-sm">
+          <div className="mt-6 space-y-2.5 border-t border-white/10 pt-4 text-sm">
             <div className="flex justify-between">
-              <span className="text-slate-400">Principal</span>
+              <span className="text-zinc-400">Principal</span>
               <span className="font-medium text-white">
                 {formatMoney(parseFloat(principal) || 0, currency)}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Total Interest</span>
+              <span className="text-zinc-400">Total Interest</span>
               <span className="font-medium text-amber-400">
                 {formatMoney(preview.totalInterest, currency)}
               </span>
             </div>
-            <div className="flex justify-between border-t border-slate-800 pt-2 text-base font-bold">
-              <span className="text-slate-200">Total Payable</span>
+            <div className="flex justify-between border-t border-white/10 pt-2 text-base font-bold">
+              <span className="text-zinc-200">Total Payable</span>
               <span className="text-emerald-400">
                 {formatMoney(preview.totalPayable, currency)}
               </span>
@@ -421,7 +421,7 @@ export const EmiTab: React.FC<EmiTabProps> = ({
       {/* Active Loans List */}
       <div className="space-y-5">
         {emis.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-800 py-12 text-center text-sm text-slate-500">
+          <div className="rounded-2xl border border-dashed border-white/10 py-12 text-center text-sm text-zinc-500">
             No active loans or EMIs yet. Add one above to track your monthly reducing balance!
           </div>
         ) : (
@@ -439,7 +439,7 @@ export const EmiTab: React.FC<EmiTabProps> = ({
             return (
               <div
                 key={loan.id}
-                className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5"
+                className="rounded-2xl border border-white/10 bg-[#131316] animate-reveal p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
@@ -463,7 +463,7 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-400">
+                    <p className="mt-0.5 text-xs text-zinc-400">
                       Original Loan: {formatMoney(loan.principal, loan.currency)} • Rate:{' '}
                       {loan.annualRate}% p.a. • Effective Tenure: {summary.totalEffectiveMonths} mo (of {loan.tenureMonths}) • Paid:{' '}
                       <span className="font-semibold text-white">
@@ -484,7 +484,7 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                       ) : (
                         <button
                           onClick={() => onPayEmi(loan.id)}
-                          className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500"
+                          className="rounded-xl bg-[#C6F432] px-4 py-2 text-xs font-bold text-[#0B0B0C] transition hover:brightness-110"
                         >
                           Pay Monthly EMI ({formatMoney(summary.monthlyEmi, loan.currency)})
                         </button>
@@ -492,7 +492,7 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                     )}
                     <button
                       onClick={() => setExpandedId(isExpanded ? null : loan.id)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-slate-700 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
+                      className="inline-flex items-center gap-1 rounded-xl border border-white/15 px-3 py-2 text-xs font-medium text-zinc-300 hover:bg-white/10"
                     >
                       {isExpanded ? (
                         <>
@@ -506,7 +506,7 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                     </button>
                     <button
                       onClick={() => onDeleteEmi(loan.id)}
-                      className="rounded-xl p-2 text-slate-500 hover:bg-rose-500/10 hover:text-rose-400"
+                      className="rounded-xl p-2 text-zinc-500 hover:bg-rose-500/10 hover:text-rose-400"
                       title="Delete loan"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -515,9 +515,9 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                 </div>
 
                 {/* Clear Summary Numbers under Total Amount */}
-                <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-slate-800 bg-slate-950/70 p-4 sm:grid-cols-5">
+                <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-white/10 bg-[#0B0B0C]/75 p-4 sm:grid-cols-5">
                   <div>
-                    <span className="text-[11px] uppercase text-slate-400">
+                    <span className="text-[11px] uppercase text-zinc-400">
                       {inPreEmi ? 'Active Pre-EMI' : 'Monthly EMI'}
                     </span>
                     <div className="mt-0.5 text-base font-bold text-white">
@@ -528,25 +528,25 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                     </div>
                   </div>
                   <div>
-                    <span className="text-[11px] uppercase text-slate-400">Total Payable</span>
-                    <div className="mt-0.5 text-base font-bold text-slate-200">
+                    <span className="text-[11px] uppercase text-zinc-400">Total Payable</span>
+                    <div className="mt-0.5 text-base font-bold text-zinc-200">
                       {formatMoney(summary.totalPayable, loan.currency)}
                     </div>
                   </div>
                   <div>
-                    <span className="text-[11px] uppercase text-slate-400">Remaining Principal</span>
+                    <span className="text-[11px] uppercase text-zinc-400">Remaining Principal</span>
                     <div className="mt-0.5 text-base font-bold text-amber-400">
                       {formatMoney(summary.remainingPrincipal, loan.currency)}
                     </div>
                   </div>
                   <div>
-                    <span className="text-[11px] uppercase text-slate-400">Remaining Total</span>
+                    <span className="text-[11px] uppercase text-zinc-400">Remaining Total</span>
                     <div className="mt-0.5 text-base font-bold text-violet-300">
                       {formatMoney(summary.remainingTotalPayable, loan.currency)}
                     </div>
                   </div>
                   <div>
-                    <span className="text-[11px] uppercase text-slate-400">Extra Paid</span>
+                    <span className="text-[11px] uppercase text-zinc-400">Extra Paid</span>
                     <div className="mt-0.5 text-base font-bold text-emerald-400">
                       {formatMoney(summary.totalExtraPrepaid, loan.currency)}
                     </div>
@@ -555,11 +555,11 @@ export const EmiTab: React.FC<EmiTabProps> = ({
 
                 {/* Progress Bar */}
                 <div className="mt-4">
-                  <div className="mb-1 flex justify-between text-xs text-slate-400">
+                  <div className="mb-1 flex justify-between text-xs text-zinc-400">
                     <span>Loan Principal Paid Off</span>
                     <span className="font-semibold text-emerald-400">{progressPct}%</span>
                   </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
                     <div
                       className="h-full rounded-full bg-gradient-to-r from-violet-500 to-emerald-400 transition-all"
                       style={{ width: `${progressPct}%` }}
@@ -571,13 +571,13 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                 {!isDone && (
                   <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
                     {/* Pre-EMI Box */}
-                    <div className="rounded-xl border border-amber-500/20 bg-slate-950/60 p-4">
+                    <div className="rounded-xl border border-amber-500/20 bg-[#0B0B0C]/65 p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-300">
                             Pre-EMI Box (Moratorium / Until EMI Start)
                           </h4>
-                          <p className="mt-0.5 text-xs text-slate-400">
+                          <p className="mt-0.5 text-xs text-zinc-400">
                             Pre-EMIs paid: <strong className="text-white">{loan.preEmiPaidMonths || 0}</strong>
                             {loan.emiStartDate ? (
                               <> • Main EMI starts: <strong className="text-amber-200">{loan.emiStartDate}</strong></>
@@ -590,7 +590,7 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                           className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                             loan.isPreEmi
                               ? 'bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/40'
-                              : 'border border-slate-700 text-slate-300 hover:bg-slate-800'
+                              : 'border border-white/15 text-zinc-300 hover:bg-white/10'
                           }`}
                         >
                           {loan.isPreEmi ? 'Switch to Normal EMI' : 'Use Pre-EMI Mode'}
@@ -598,21 +598,21 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                       </div>
 
                       {/* Monthly Pre-EMI vs Monthly Interest Breakdown */}
-                      <div className="mt-3 grid grid-cols-3 gap-2 rounded-lg bg-slate-900/90 p-2.5 text-xs">
+                      <div className="mt-3 grid grid-cols-3 gap-2 rounded-lg bg-[#131316]/90 p-2.5 text-xs">
                         <div>
-                          <span className="block text-[11px] text-slate-400">Paying Pre-EMI</span>
+                          <span className="block text-[11px] text-zinc-400">Paying Pre-EMI</span>
                           <span className="font-semibold text-amber-300">
                             {formatMoney(summary.monthlyPreEmi, loan.currency)}/mo
                           </span>
                         </div>
                         <div>
-                          <span className="block text-[11px] text-slate-400">This Month Interest</span>
+                          <span className="block text-[11px] text-zinc-400">This Month Interest</span>
                           <span className="font-semibold text-white">
                             {formatMoney(summary.currentMonthlyInterest, loan.currency)}
                           </span>
                         </div>
                         <div>
-                          <span className="block text-[11px] text-slate-400">Unpaid Int. Accruing</span>
+                          <span className="block text-[11px] text-zinc-400">Unpaid Int. Accruing</span>
                           <span
                             className={`font-semibold ${
                               summary.unpaidPreEmiInterest > 0 ? 'text-rose-400' : 'text-emerald-400'
@@ -625,7 +625,7 @@ export const EmiTab: React.FC<EmiTabProps> = ({
 
                       {/* Edit Pre-EMI Amount, Pre-EMI Start/End & Main EMI Start Date */}
                       <div className="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
-                        <label className="flex items-center justify-between gap-2 text-slate-400">
+                        <label className="flex items-center justify-between gap-2 text-zinc-400">
                           <span>Pre-EMI (₹/€):</span>
                           <input
                             type="number"
@@ -639,10 +639,10 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                                 preEmiAmount: Number.isFinite(v) && v > 0 ? v : undefined,
                               });
                             }}
-                            className="w-28 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white focus:border-amber-500 focus:outline-none"
+                            className="w-28 rounded-lg border border-white/15 bg-[#131316] px-2 py-1 text-xs text-white focus:border-amber-500 focus:outline-none"
                           />
                         </label>
-                        <label className="flex items-center justify-between gap-2 text-slate-400">
+                        <label className="flex items-center justify-between gap-2 text-zinc-400">
                           <span>Pre-EMI Start:</span>
                           <input
                             type="date"
@@ -652,10 +652,10 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                                 preEmiStartDate: e.target.value || undefined,
                               })
                             }
-                            className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white focus:border-amber-500 focus:outline-none"
+                            className="rounded-lg border border-white/15 bg-[#131316] px-2 py-1 text-xs text-white focus:border-amber-500 focus:outline-none"
                           />
                         </label>
-                        <label className="flex items-center justify-between gap-2 text-slate-400">
+                        <label className="flex items-center justify-between gap-2 text-zinc-400">
                           <span>Pre-EMI End:</span>
                           <input
                             type="date"
@@ -665,10 +665,10 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                                 preEmiEndDate: e.target.value || undefined,
                               })
                             }
-                            className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white focus:border-amber-500 focus:outline-none"
+                            className="rounded-lg border border-white/15 bg-[#131316] px-2 py-1 text-xs text-white focus:border-amber-500 focus:outline-none"
                           />
                         </label>
-                        <label className="flex items-center justify-between gap-2 text-slate-400">
+                        <label className="flex items-center justify-between gap-2 text-zinc-400">
                           <span>Main EMI Starts:</span>
                           <input
                             type="date"
@@ -678,10 +678,10 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                                 emiStartDate: e.target.value || undefined,
                               })
                             }
-                            className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white focus:border-amber-500 focus:outline-none"
+                            className="rounded-lg border border-white/15 bg-[#131316] px-2 py-1 text-xs text-white focus:border-amber-500 focus:outline-none"
                           />
                         </label>
-                        <label className="flex items-center justify-between gap-2 text-slate-400 sm:col-span-2">
+                        <label className="flex items-center justify-between gap-2 text-zinc-400 sm:col-span-2">
                           <span>Main EMI Amount (auto if blank):</span>
                           <input
                             type="number"
@@ -695,30 +695,30 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                                 mainEmiAmount: Number.isFinite(v) && v > 0 ? v : undefined,
                               });
                             }}
-                            className="w-36 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white focus:border-violet-500 focus:outline-none"
+                            className="w-36 rounded-lg border border-white/15 bg-[#131316] px-2 py-1 text-xs text-white focus:border-violet-500 focus:outline-none"
                           />
                         </label>
                       </div>
-                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
                         <span>
                           {loan.preEmiStartDate || loan.preEmiEndDate
                             ? `Pre-EMI window: ${loan.preEmiStartDate || '—'} → ${loan.preEmiEndDate || '—'}`
                             : 'Set Pre-EMI start & end dates above'}
                         </span>
                         <span>
-                          After start: <strong className="text-slate-200">{formatMoney(summary.monthlyEmi, loan.currency)}/mo</strong>
+                          After start: <strong className="text-zinc-200">{formatMoney(summary.monthlyEmi, loan.currency)}/mo</strong>
                         </span>
                       </div>
                     </div>
 
                     {/* Extra Amount Paid Box */}
-                    <div className="rounded-xl border border-emerald-500/20 bg-slate-950/60 p-4">
+                    <div className="rounded-xl border border-[#C6F432]/25 bg-[#0B0B0C]/65 p-4">
                       <div className="mb-2 flex items-center justify-between">
                         <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-300">
                           <Sparkles className="h-3.5 w-3.5" />
                           Add Extra Amount (Close Loan Faster)
                         </h4>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-zinc-400">
                           Reduces principal & recalculates EMI
                         </span>
                       </div>
@@ -732,7 +732,7 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                           onChange={(e) =>
                             setPrepayInputs((prev) => ({ ...prev, [loan.id]: e.target.value }))
                           }
-                          className="w-36 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                          className="w-36 flex-1 rounded-lg border border-white/15 bg-[#131316] px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
                         />
                         <input
                           type="text"
@@ -741,7 +741,7 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                           onChange={(e) =>
                             setPrepayNotes((prev) => ({ ...prev, [loan.id]: e.target.value }))
                           }
-                          className="w-32 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                          className="w-32 flex-1 rounded-lg border border-white/15 bg-[#131316] px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
                         />
                         <button
                           type="button"
@@ -753,27 +753,27 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                               setPrepayNotes((prev) => ({ ...prev, [loan.id]: '' }));
                             }
                           }}
-                          className="rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500"
+                          className="rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:brightness-110"
                         >
                           + Add Extra
                         </button>
                       </div>
 
                       {extraList.length > 0 && (
-                        <div className="mt-3 space-y-1.5 border-t border-slate-800 pt-2">
+                        <div className="mt-3 space-y-1.5 border-t border-white/10 pt-2">
                           {extraList.map((ext) => (
                             <div
                               key={ext.id}
-                              className="flex items-center justify-between text-xs text-slate-300"
+                              className="flex items-center justify-between text-xs text-zinc-300"
                             >
                               <span>
                                 {ext.date} — <strong className="text-emerald-400">{formatMoney(ext.amount, loan.currency)}</strong>
-                                {ext.notes ? <span className="text-slate-500"> ({ext.notes})</span> : null}
+                                {ext.notes ? <span className="text-zinc-500"> ({ext.notes})</span> : null}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => onDeleteExtraPayment(loan.id, ext.id)}
-                                className="text-slate-500 hover:text-rose-400"
+                                className="text-zinc-500 hover:text-rose-400"
                                 title="Remove extra payment"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -788,21 +788,21 @@ export const EmiTab: React.FC<EmiTabProps> = ({
 
                 {/* Amortization Schedule */}
                 {isExpanded && (
-                  <div className="mt-4 max-h-72 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/80">
-                    <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/90 px-3 py-2 text-xs">
-                      <span className="text-slate-400">
+                  <div className="mt-4 max-h-72 overflow-y-auto rounded-xl border border-white/10 bg-[#0B0B0C]/80">
+                    <div className="flex items-center justify-between border-b border-white/10 bg-[#131316]/90 px-3 py-2 text-xs">
+                      <span className="text-zinc-400">
                         Click any <strong className="text-white">PAID / NOT PAID</strong> button to update history
                       </span>
                       <button
                         type="button"
                         onClick={() => onSyncEmiPastMonths(loan.id)}
-                        className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20"
+                        className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:brightness-110/20"
                       >
                         Auto-Mark Past Months Paid
                       </button>
                     </div>
                     <table className="w-full text-left text-xs">
-                      <thead className="sticky top-0 bg-slate-900 text-slate-400">
+                      <thead className="sticky top-0 bg-[#131316] text-zinc-400">
                         <tr>
                           <th className="px-3 py-2">Month</th>
                           <th className="px-3 py-2">Date</th>
@@ -819,16 +819,16 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                             key={`${row.isPreEmiRow ? 'pre' : 'main'}-${row.month}-${idx}`}
                             className={
                               row.isPaid
-                                ? 'bg-emerald-500/5 text-slate-400'
+                                ? 'bg-emerald-500/5 text-zinc-400'
                                 : row.isPreEmiRow
                                 ? 'bg-amber-500/5 text-amber-200'
-                                : 'text-slate-200'
+                                : 'text-zinc-200'
                             }
                           >
                             <td className="px-3 py-2 font-medium">
                               {row.label || `#${row.month}`}
                             </td>
-                            <td className="px-3 py-2 text-slate-400">
+                            <td className="px-3 py-2 text-zinc-400">
                               {row.dateLabel || '—'}
                             </td>
                             <td className="px-3 py-2 text-right">{formatMoney(row.emi, loan.currency)}</td>
@@ -859,8 +859,8 @@ export const EmiTab: React.FC<EmiTabProps> = ({
                                 }
                                 className={`rounded-md px-2.5 py-1 text-[10px] font-semibold transition ${
                                   row.isPaid
-                                    ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40 hover:bg-emerald-500/30'
-                                    : 'bg-slate-800 text-slate-300 ring-1 ring-slate-700 hover:bg-emerald-600/20 hover:text-emerald-300 hover:ring-emerald-500/40'
+                                    ? 'bg-[#C6F432]/15 text-[#C6F432] ring-1 ring-[#C6F432]/40 hover:brightness-110/30'
+                                    : 'bg-white/10 text-zinc-300 ring-1 ring-slate-700 hover:bg-emerald-600/20 hover:text-emerald-300 hover:ring-emerald-500/40'
                                 }`}
                               >
                                 {row.isPaid ? 'PAID' : 'NOT PAID'}

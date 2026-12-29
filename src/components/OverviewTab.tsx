@@ -32,6 +32,7 @@ import {
   getTodayISO,
   isLoanCurrentlyInPreEmi,
 } from '../utils/finance';
+import { CountUpMoney } from './CountUpMoney';
 
 interface OverviewTabProps {
   state: AppState;
@@ -512,7 +513,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           <button
             type="button"
             onClick={() => setSelectedMonth((m) => shiftMonth(m, -1))}
-            className="rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white"
+            className="rounded-lg border border-white/10 bg-[#131316] p-1.5 text-zinc-300 hover:bg-white/10 hover:text-white"
             title="Previous Month"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -523,7 +524,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           <button
             type="button"
             onClick={() => setSelectedMonth((m) => shiftMonth(m, 1))}
-            className="rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white"
+            className="rounded-lg border border-white/10 bg-[#131316] p-1.5 text-zinc-300 hover:bg-white/10 hover:text-white"
             title="Next Month"
           >
             <ChevronRight className="h-4 w-4" />
@@ -532,53 +533,53 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <button
               type="button"
               onClick={() => setSelectedMonth(getCurrentMonthPrefix())}
-              className="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-500/25"
+              className="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300 hover:brightness-110/25"
             >
               Today
             </button>
           )}
         </div>
-        <span className="text-xs text-slate-400">
-          Viewing monthly overview for <strong className="text-slate-200">{formatMonthLabel(selectedMonth)}</strong>
+        <span className="text-xs text-zinc-400">
+          Viewing monthly overview for <strong className="text-zinc-200">{formatMonthLabel(selectedMonth)}</strong>
         </span>
       </div>
 
       {/* Top KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="rounded-2xl border border-white/10 bg-[#131316] animate-reveal p-5 shadow-sm">
+          <div className="flex items-center justify-between text-zinc-400">
             <span className="text-xs font-medium uppercase tracking-wider">This Month Income</span>
             <span className="rounded-lg bg-emerald-500/10 p-2 text-emerald-400">
               <ArrowUpRight className="h-4 w-4" />
             </span>
           </div>
           <div className="mt-3 text-2xl font-bold text-white">
-            {formatMoney(monthlyIncome, displayCurrency)}
+            <CountUpMoney value={monthlyIncome} currency={displayCurrency} />
           </div>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-zinc-400">
             Base salary: {formatMoney(state.monthlySalaryAmount, state.monthlySalaryCurrency)}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="rounded-2xl border border-white/10 bg-[#131316] animate-reveal p-5 shadow-sm">
+          <div className="flex items-center justify-between text-zinc-400">
             <span className="text-xs font-medium uppercase tracking-wider">This Month Spent</span>
             <span className="rounded-lg bg-rose-500/10 p-2 text-rose-400">
               <ArrowDownRight className="h-4 w-4" />
             </span>
           </div>
           <div className="mt-3 text-2xl font-bold text-white">
-            {formatMoney(monthlyExpensesTotal, displayCurrency)}
+            <CountUpMoney value={monthlyExpensesTotal} currency={displayCurrency} />
           </div>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-zinc-400">
             {monthlyIncome > 0
               ? `${Math.round((monthlyExpensesTotal / monthlyIncome) * 100)}% of monthly income`
               : 'No income set yet'}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="rounded-2xl border border-white/10 bg-[#131316] animate-reveal p-5 shadow-sm">
+          <div className="flex items-center justify-between text-zinc-400">
             <span className="text-xs font-medium uppercase tracking-wider">Remaining & Safe/Day</span>
             <span className="rounded-lg bg-sky-500/10 p-2 text-sky-400">
               <Wallet className="h-4 w-4" />
@@ -586,42 +587,42 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           </div>
           <div
             className={`mt-3 text-2xl font-bold ${
-              remainingThisMonth >= 0 ? 'text-emerald-400' : 'text-rose-400'
+              remainingThisMonth >= 0 ? 'text-[#C6F432]' : 'text-rose-400'
             }`}
           >
-            {formatMoney(remainingThisMonth, displayCurrency)}
+            <CountUpMoney value={remainingThisMonth} currency={displayCurrency} />
           </div>
-          <p className="mt-1 text-xs text-slate-400">
-            Safe to spend: <span className="font-semibold text-slate-200">{formatMoney(dailySafeToSpend, displayCurrency)}/day</span> ({daysLeft}d left)
+          <p className="mt-1 text-xs text-zinc-400">
+            Safe to spend: <span className="font-semibold text-zinc-200">{formatMoney(dailySafeToSpend, displayCurrency)}/day</span> ({daysLeft}d left)
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400">
+        <div className="rounded-2xl border border-white/10 bg-[#131316] animate-reveal p-5 shadow-sm">
+          <div className="flex items-center justify-between text-zinc-400">
             <span className="text-xs font-medium uppercase tracking-wider">Total Saved (EUR + INR)</span>
             <span className="rounded-lg bg-amber-500/10 p-2 text-amber-400">
               <PiggyBank className="h-4 w-4" />
             </span>
           </div>
           <div className="mt-3 text-2xl font-bold text-white">
-            {formatMoney(totalSavedDisplay, displayCurrency)}
+            <CountUpMoney value={totalSavedDisplay} currency={displayCurrency} />
           </div>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-zinc-400">
             {formatMoney(totalSavedEur, 'EUR')} + {formatMoney(totalSavedInr, 'INR')}
           </p>
         </div>
       </div>
 
       {/* Required Money Monthly */}
-      <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950/25 p-5">
+      <div className="rounded-2xl border border-[#C6F432]/25 bg-gradient-to-r from-[#131316] via-[#131316] to-[#C6F432]/10 p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#C6F432]">
               Required Money Monthly
             </span>
             <div className="mt-1 text-2xl font-bold text-white">
-              {formatMoney(requiredMonthly.total, displayCurrency)}
-              <span className="ml-2 text-xs font-normal text-slate-400">
+              <CountUpMoney value={requiredMonthly.total} currency={displayCurrency} />
+              <span className="ml-2 text-xs font-normal text-zinc-400">
                 / month needed for commitments
               </span>
             </div>
@@ -629,25 +630,25 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
           <div className="flex flex-wrap gap-6 text-xs">
             <div>
-              <span className="block text-slate-400">Normal EMIs</span>
+              <span className="block text-zinc-400">Normal EMIs</span>
               <span className="font-semibold text-white">
                 {formatMoney(requiredMonthly.normalEmi, displayCurrency)}
               </span>
             </div>
             <div>
-              <span className="block text-slate-400">Pre-EMIs</span>
+              <span className="block text-zinc-400">Pre-EMIs</span>
               <span className="font-semibold text-amber-300">
                 {formatMoney(requiredMonthly.preEmi, displayCurrency)}
               </span>
             </div>
             <div>
-              <span className="block text-slate-400">Recurring Bills</span>
+              <span className="block text-zinc-400">Recurring Bills</span>
               <span className="font-semibold text-sky-300">
                 {formatMoney(requiredMonthly.recurring, displayCurrency)}
               </span>
             </div>
             <div>
-              <span className="block text-slate-400">After Commitments</span>
+              <span className="block text-zinc-400">After Commitments</span>
               <span
                 className={`font-semibold ${
                   monthlyIncome - requiredMonthly.total >= 0 ? 'text-emerald-400' : 'text-rose-400'
@@ -661,7 +662,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       </div>
 
       {/* Smart Suggestions Based on Remaining Money */}
-      <div className="rounded-2xl border border-emerald-500/20 bg-slate-900/80 p-5">
+      <div className="rounded-2xl border border-[#C6F432]/25 bg-[#131316] animate-reveal p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="rounded-lg bg-emerald-500/15 p-2 text-emerald-400">
@@ -671,7 +672,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               <h2 className="text-base font-semibold text-white">
                 Smart Suggestions for Your Live Remaining Money
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-zinc-400">
                 Live balance: <strong className="text-white">{formatMoney(remainingThisMonth, displayCurrency)}</strong>
                 {' '}• Unpaid EMIs/Bills due: <strong className="text-amber-300">{formatMoney(smartSuggestionsData.unpaidCommitments, displayCurrency)}</strong>
                 {' '}• True free surplus:{' '}
@@ -710,7 +711,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     {s.badge}
                   </span>
                   <h3 className="mt-2 text-sm font-semibold text-white">{s.title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-300">{s.detail}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-300">{s.detail}</p>
                 </div>
                 {s.actionTab && s.actionLabel && (
                   <button
@@ -728,7 +729,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
       {/* Active EMI Loans Snapshot (Right in Overview) */}
       {state.emis.length > 0 && (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+        <div className="rounded-2xl border border-white/10 bg-[#131316] animate-reveal p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-2">
@@ -765,7 +766,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               return (
                 <div
                   key={loan.id}
-                  className="rounded-xl border border-slate-800 bg-slate-950/70 p-4"
+                  className="rounded-xl border border-white/10 bg-[#0B0B0C]/75 p-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -777,7 +778,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-zinc-400">
                         Principal: {formatMoney(loan.principal, loan.currency)} • {loan.annualRate}% p.a. •{' '}
                         {loan.paidMonths}/{summary.totalEffectiveMonths} EMIs paid
                       </p>
@@ -800,9 +801,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     )}
                   </div>
 
-                  <div className="mt-3 grid grid-cols-3 gap-2 rounded-lg bg-slate-900/90 p-2.5 text-xs">
+                  <div className="mt-3 grid grid-cols-3 gap-2 rounded-lg bg-[#131316]/90 p-2.5 text-xs">
                     <div>
-                      <span className="block text-slate-400">
+                      <span className="block text-zinc-400">
                         {inPreEmi ? 'Monthly Pre-EMI' : 'Monthly EMI'}
                       </span>
                       <span className="font-semibold text-white">
@@ -813,13 +814,13 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                       </span>
                     </div>
                     <div>
-                      <span className="block text-slate-400">Total Payable</span>
-                      <span className="font-semibold text-slate-200">
+                      <span className="block text-zinc-400">Total Payable</span>
+                      <span className="font-semibold text-zinc-200">
                         {formatMoney(summary.totalPayable, loan.currency)}
                       </span>
                     </div>
                     <div>
-                      <span className="block text-slate-400">Remaining Bal.</span>
+                      <span className="block text-zinc-400">Remaining Bal.</span>
                       <span className="font-semibold text-amber-400">
                         {formatMoney(summary.remainingPrincipal, loan.currency)}
                       </span>
@@ -827,11 +828,11 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   </div>
 
                   <div className="mt-3">
-                    <div className="mb-1 flex justify-between text-[11px] text-slate-400">
+                    <div className="mb-1 flex justify-between text-[11px] text-zinc-400">
                       <span>Principal Paid Off</span>
                       <span>{progressPct}%</span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-violet-500 to-emerald-400 transition-all"
                         style={{ width: `${progressPct}%` }}
@@ -848,17 +849,17 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       {/* Main Grid: Expenses List (left 2 cols) + Category & Goals (right 1 col) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Expenses List in Overview */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-2">
+        <div className="rounded-2xl border border-white/10 bg-[#131316] animate-reveal p-5 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-white">Expenses List</h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-zinc-400">
                 Filter by monthly or any needed time range
               </p>
             </div>
             <button
               onClick={() => setShowQuickAdd((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#C6F432] px-3.5 py-2 text-xs font-bold text-[#0B0B0C] transition hover:brightness-110"
             >
               <Plus className="h-4 w-4" />
               Add Expense
@@ -869,7 +870,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           {showQuickAdd && (
             <form
               onSubmit={handleQuickAdd}
-              className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-emerald-500/30 bg-slate-950/80 p-4 sm:grid-cols-2 lg:grid-cols-3"
+              className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-emerald-500/30 bg-[#0B0B0C]/80 p-4 sm:grid-cols-2 lg:grid-cols-3"
             >
               <input
                 type="text"
@@ -877,7 +878,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required
-                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                className="rounded-lg border border-white/15 bg-[#131316] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
               />
               <div className="flex gap-2">
                 <input
@@ -888,12 +889,12 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   required
-                  className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-white/15 bg-[#131316] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
                 />
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value as Currency)}
-                  className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                  className="rounded-lg border border-white/15 bg-[#131316] px-2.5 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
                 >
                   <option value="EUR">EUR (€)</option>
                   <option value="INR">INR (₹)</option>
@@ -902,7 +903,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                className="rounded-lg border border-white/15 bg-[#131316] px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
               >
                 {EXPENSE_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -914,26 +915,26 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                className="rounded-lg border border-white/15 bg-[#131316] px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
               />
               <input
                 type="text"
                 placeholder="Notes (optional)"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                className="rounded-lg border border-white/15 bg-[#131316] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
               />
               <div className="flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowQuickAdd(false)}
-                  className="rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
+                  className="rounded-lg border border-white/15 px-3 py-2 text-xs font-medium text-zinc-300 hover:bg-white/10"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
+                  className="rounded-lg bg-[#C6F432] px-4 py-2 text-xs font-bold text-[#0B0B0C] hover:brightness-110"
                 >
                   Save
                 </button>
@@ -956,8 +957,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 onClick={() => setTimeRange(key)}
                 className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                   timeRange === key
-                    ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40'
-                    : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'
+                    ? 'bg-[#C6F432]/15 text-[#C6F432] ring-1 ring-[#C6F432]/40'
+                    : 'bg-white/5 text-zinc-400 hover:text-zinc-200'
                 }`}
               >
                 {key === 'custom' && <Calendar className="h-3.5 w-3.5" />}
@@ -967,21 +968,21 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
             <div className="ml-auto flex flex-wrap items-center gap-2">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-500" />
+                <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-zinc-500" />
                 <input
                   type="text"
                   placeholder="Search..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-36 rounded-lg border border-slate-700 bg-slate-950 py-1.5 pl-8 pr-2.5 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                  className="w-36 rounded-lg border border-white/15 bg-[#0B0B0C] py-1.5 pl-8 pr-2.5 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
                 />
               </div>
               <div className="relative flex items-center">
-                <Filter className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-slate-500" />
+                <Filter className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-zinc-500" />
                 <select
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="rounded-lg border border-slate-700 bg-slate-950 py-1.5 pl-8 pr-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                  className="rounded-lg border border-white/15 bg-[#0B0B0C] py-1.5 pl-8 pr-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
                 >
                   <option value="ALL">All Categories</option>
                   {EXPENSE_CATEGORIES.map((c) => (
@@ -995,24 +996,24 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           </div>
 
           {timeRange === 'custom' && (
-            <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs">
-              <span className="font-medium text-slate-300">Needed Time Range:</span>
-              <label className="flex items-center gap-1.5 text-slate-400">
+            <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-[#0B0B0C]/65 p-3 text-xs">
+              <span className="font-medium text-zinc-300">Needed Time Range:</span>
+              <label className="flex items-center gap-1.5 text-zinc-400">
                 From
                 <input
                   type="date"
                   value={customFrom}
                   onChange={(e) => setCustomFrom(e.target.value)}
-                  className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-white"
+                  className="rounded border border-white/15 bg-[#131316] px-2 py-1 text-white"
                 />
               </label>
-              <label className="flex items-center gap-1.5 text-slate-400">
+              <label className="flex items-center gap-1.5 text-zinc-400">
                 To
                 <input
                   type="date"
                   value={customTo}
                   onChange={(e) => setCustomTo(e.target.value)}
-                  className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-white"
+                  className="rounded border border-white/15 bg-[#131316] px-2 py-1 text-white"
                 />
               </label>
             </div>
@@ -1021,7 +1022,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           {/* Expenses Cards (Mobile) + Table (Desktop) */}
           <div className="mt-4">
             {filteredExpenses.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-800 py-10 text-center text-sm text-slate-500">
+              <div className="rounded-xl border border-dashed border-white/10 py-10 text-center text-sm text-zinc-500">
                 No expenses found for this period. Click "Add Expense" to record one.
               </div>
             ) : (
@@ -1031,19 +1032,19 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   {filteredExpenses.map((exp) => (
                     <div
                       key={exp.id}
-                      className="flex items-start justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5"
+                      className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-[#0B0B0C]/75 p-3.5"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm font-semibold text-white">{exp.title}</div>
-                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400">
                           <span>{exp.date}</span>
                           <span>•</span>
-                          <span className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">
+                          <span className="rounded bg-white/10 px-1.5 py-0.5 text-zinc-300">
                             {exp.category}
                           </span>
                         </div>
                         {exp.notes && (
-                          <div className="mt-1 truncate text-xs text-slate-500">{exp.notes}</div>
+                          <div className="mt-1 truncate text-xs text-zinc-500">{exp.notes}</div>
                         )}
                       </div>
                       <div className="shrink-0 text-right">
@@ -1051,7 +1052,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                           {formatMoney(exp.amount, exp.currency)}
                         </div>
                         {exp.currency !== displayCurrency && (
-                          <div className="text-[11px] text-slate-500">
+                          <div className="text-[11px] text-zinc-500">
                             ≈ {formatMoney(toDisplay(exp.amount, exp.currency), displayCurrency)}
                           </div>
                         )}
@@ -1059,14 +1060,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                           <button
                             onClick={() => startEditExpense(exp)}
                             title="Edit expense"
-                            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                            className="rounded-lg p-1 text-zinc-400 hover:bg-white/10 hover:text-white"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
                           <button
                             onClick={() => onDeleteExpense(exp.id)}
                             title="Delete expense"
-                            className="rounded-lg p-1 text-slate-500 hover:bg-rose-500/10 hover:text-rose-400"
+                            className="rounded-lg p-1 text-zinc-500 hover:bg-rose-500/10 hover:text-rose-400"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -1080,7 +1081,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 <div className="hidden overflow-x-auto sm:block">
                   <table className="w-full text-left text-sm">
                     <thead>
-                      <tr className="border-b border-slate-800 text-xs uppercase text-slate-400">
+                      <tr className="border-b border-white/10 text-xs uppercase text-zinc-400">
                         <th className="pb-2.5 font-medium">Date</th>
                         <th className="pb-2.5 font-medium">Expense</th>
                         <th className="pb-2.5 font-medium">Category</th>
@@ -1090,16 +1091,16 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     </thead>
                     <tbody className="divide-y divide-slate-800/60">
                       {filteredExpenses.map((exp) => (
-                        <tr key={exp.id} className="group hover:bg-slate-800/30">
-                          <td className="py-3 text-xs text-slate-400">{exp.date}</td>
+                        <tr key={exp.id} className="group hover:bg-white/[0.03]">
+                          <td className="py-3 text-xs text-zinc-400">{exp.date}</td>
                           <td className="py-3">
                             <div className="font-medium text-slate-100">{exp.title}</div>
                             {exp.notes && (
-                              <div className="text-xs text-slate-500">{exp.notes}</div>
+                              <div className="text-xs text-zinc-500">{exp.notes}</div>
                             )}
                           </td>
                           <td className="py-3">
-                            <span className="rounded-md bg-slate-800 px-2 py-0.5 text-xs text-slate-300">
+                            <span className="rounded-md bg-white/10 px-2 py-0.5 text-xs text-zinc-300">
                               {exp.category}
                             </span>
                           </td>
@@ -1108,7 +1109,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                               {formatMoney(exp.amount, exp.currency)}
                             </div>
                             {exp.currency !== displayCurrency && (
-                              <div className="text-[11px] text-slate-500">
+                              <div className="text-[11px] text-zinc-500">
                                 ≈ {formatMoney(toDisplay(exp.amount, exp.currency), displayCurrency)}
                               </div>
                             )}
@@ -1118,14 +1119,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                               <button
                                 onClick={() => startEditExpense(exp)}
                                 title="Edit expense"
-                                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+                                className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-white"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
                               </button>
                               <button
                                 onClick={() => onDeleteExpense(exp.id)}
                                 title="Delete expense"
-                                className="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-400"
+                                className="rounded-lg p-1.5 text-zinc-500 transition hover:bg-rose-500/10 hover:text-rose-400"
                               >
                                 <Trash2 className="h-4 w-4" />
                               </button>
@@ -1141,12 +1142,12 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           </div>
 
           {/* Filtered Total Footer */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/80 px-4 py-3">
-            <div className="text-xs text-slate-400">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0B0B0C]/80 px-4 py-3">
+            <div className="text-xs text-zinc-400">
               Showing <span className="font-semibold text-white">{filteredExpenses.length}</span>{' '}
               expenses
               {(filteredEurRaw > 0 || filteredInrRaw > 0) && (
-                <span className="ml-2 text-slate-500">
+                <span className="ml-2 text-zinc-500">
                   ({filteredEurRaw > 0 ? formatMoney(filteredEurRaw, 'EUR') : ''}
                   {filteredEurRaw > 0 && filteredInrRaw > 0 ? ' + ' : ''}
                   {filteredInrRaw > 0 ? formatMoney(filteredInrRaw, 'INR') : ''})
@@ -1161,7 +1162,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
         {/* Right Column: Category Spending + Savings Destinations Preview */}
         <div className="space-y-6">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+          <div className="rounded-2xl border border-white/10 bg-[#131316] animate-reveal p-5">
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-emerald-400" />
@@ -1175,7 +1176,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               </button>
             </div>
             {categoryBreakdown.length === 0 ? (
-              <p className="text-xs text-slate-500">No spending recorded this month yet.</p>
+              <p className="text-xs text-zinc-500">No spending recorded this month yet.</p>
             ) : (
               <div className="space-y-4">
                 {/* Category Donut Chart */}
@@ -1186,7 +1187,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   const circumference = 2 * Math.PI * radius;
                   let offset = 0;
                   return (
-                    <div className="flex items-center gap-4 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                    <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-[#0B0B0C]/65 p-3">
                       <svg viewBox="0 0 100 100" className="h-24 w-24 shrink-0 -rotate-90">
                         {categoryBreakdown.map((item, i) => {
                           const frac = item.spent / totalCat;
@@ -1211,7 +1212,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                       <div className="min-w-0 flex-1 space-y-1 text-[11px]">
                         {categoryBreakdown.slice(0, 4).map((item, i) => (
                           <div key={item.category} className="flex items-center justify-between gap-2">
-                            <span className="flex items-center gap-1.5 truncate text-slate-300">
+                            <span className="flex items-center gap-1.5 truncate text-zinc-300">
                               <span
                                 className="h-2 w-2 shrink-0 rounded-full"
                                 style={{ backgroundColor: DONUT_COLORS[i % DONUT_COLORS.length] }}
@@ -1235,14 +1236,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     return (
                       <div key={cat}>
                         <div className="mb-1 flex justify-between text-xs">
-                          <span className="text-slate-300">{cat}</span>
-                          <span className={over ? 'font-semibold text-rose-400' : 'text-slate-400'}>
+                          <span className="text-zinc-300">{cat}</span>
+                          <span className={over ? 'font-semibold text-rose-400' : 'text-zinc-400'}>
                             {formatMoney(spent, displayCurrency)}
                             {limit > 0 ? ` / ${formatMoney(limit, displayCurrency)}` : ''}
                           </span>
                         </div>
                         {limit > 0 && (
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                             <div
                               className={`h-full rounded-full ${
                                 over
@@ -1263,7 +1264,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             )}
           </div>
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+          <div className="rounded-2xl border border-white/10 bg-[#131316] animate-reveal p-5">
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <PiggyBank className="h-4 w-4 text-amber-400" />
@@ -1281,18 +1282,18 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 const saved = getGoalSavedInTargetCurrency(goal, eurToInrRate);
                 const pct = Math.min(100, Math.round((saved / Math.max(1, goal.targetAmount)) * 100));
                 return (
-                  <div key={goal.id} className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                  <div key={goal.id} className="rounded-xl border border-white/10 bg-[#0B0B0C]/65 p-3">
                     <div className="flex justify-between text-xs font-medium text-white">
                       <span>{goal.name}</span>
                       <span className="text-emerald-400">{pct}%</span>
                     </div>
-                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                       <div
                         className="h-full rounded-full bg-emerald-500"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <div className="mt-1.5 flex justify-between text-[11px] text-slate-400">
+                    <div className="mt-1.5 flex justify-between text-[11px] text-zinc-400">
                       <span>{formatMoney(saved, goal.targetCurrency)}</span>
                       <span>Goal: {formatMoney(goal.targetAmount, goal.targetCurrency)}</span>
                     </div>
