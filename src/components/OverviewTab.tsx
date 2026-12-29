@@ -3,9 +3,12 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   Calendar,
+  ChevronLeft,
+  ChevronRight,
   CreditCard,
   Filter,
   Lightbulb,
+  Pencil,
   PiggyBank,
   Plus,
   Search,
@@ -33,6 +36,7 @@ import {
 interface OverviewTabProps {
   state: AppState;
   onAddExpense: (exp: Omit<Expense, 'id'>) => void;
+  onEditExpense: (exp: Expense) => void;
   onDeleteExpense: (id: string) => void;
   onPayEmi: (emiId: string) => void;
   onPayPreEmi: (emiId: string) => void;
@@ -41,16 +45,42 @@ interface OverviewTabProps {
 
 type TimeRange = 'month' | '30days' | 'all' | 'custom';
 
+const DONUT_COLORS = [
+  '#10b981',
+  '#8b5cf6',
+  '#f59e0b',
+  '#38bdf8',
+  '#f43f5e',
+  '#ec4899',
+  '#14b8a6',
+  '#6366f1',
+  '#94a3b8',
+];
+
+function shiftMonth(monthPrefix: string, delta: number): string {
+  const [y, m] = monthPrefix.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function formatMonthLabel(monthPrefix: string): string {
+  const [y, m] = monthPrefix.split('-').map(Number);
+  const d = new Date(y, m - 1, 1);
+  return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+
 export const OverviewTab: React.FC<OverviewTabProps> = ({
   state,
   onAddExpense,
+  onEditExpense,
   onDeleteExpense,
   onPayEmi,
   onPayPreEmi,
   onNavigate,
 }) => {
   const { displayCurrency, eurToInrRate } = state;
-  const currentMonth = getCurrentMonthPrefix();
+  const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentMonthPrefix());
+  const currentMonth = selectedMonth;
 
   // Time filter for the Overview Expenses List
   const [timeRange, setTimeRange] = useState<TimeRange>('month');
@@ -59,8 +89,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  // Quick-add expense state
+  // Quick-add & edit expense state
   const [showQuickAdd, setShowQuickAdd] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [currency, setCurrency] = useState<Currency>(displayCurrency);
@@ -435,22 +466,83 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     e.preventDefault();
     const num = parseFloat(amount);
     if (!title.trim() || !Number.isFinite(num) || num <= 0) return;
-    onAddExpense({
-      title: title.trim(),
-      amount: num,
-      currency,
-      category,
-      date,
-      notes: notes.trim() || undefined,
-    });
+    if (editingId) {
+      onEditExpense({
+        id: editingId,
+        title: title.trim(),
+        amount: num,
+        currency,
+        category,
+        date,
+        notes: notes.trim() || undefined,
+      });
+      setEditingId(null);
+    } else {
+      onAddExpense({
+        title: title.trim(),
+        amount: num,
+        currency,
+        category,
+        date,
+        notes: notes.trim() || undefined,
+      });
+    }
     setTitle('');
     setAmount('');
     setNotes('');
     setShowQuickAdd(false);
   };
 
+  const startEditExpense = (exp: Expense) => {
+    setEditingId(exp.id);
+    setTitle(exp.title);
+    setAmount(String(exp.amount));
+    setCurrency(exp.currency);
+    setCategory(exp.category);
+    setDate(exp.date);
+    setNotes(exp.notes || '');
+    setShowQuickAdd(true);
+  };
+
   return (
     <div className="space-y-6">
+      {/* Month Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSelectedMonth((m) => shiftMonth(m, -1))}
+            className="rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white"
+            title="Previous Month"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <span className="min-w-[96px] text-center text-sm font-semibold text-white">
+            {formatMonthLabel(selectedMonth)}
+          </span>
+          <button
+            type="button"
+            onClick={() => setSelectedMonth((m) => shiftMonth(m, 1))}
+            className="rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white"
+            title="Next Month"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+          {selectedMonth !== getCurrentMonthPrefix() && (
+            <button
+              type="button"
+              onClick={() => setSelectedMonth(getCurrentMonthPrefix())}
+              className="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-500/25"
+            >
+              Today
+            </button>
+          )}
+        </div>
+        <span className="text-xs text-slate-400">
+          Viewing monthly overview for <strong className="text-slate-200">{formatMonthLabel(selectedMonth)}</strong>
+        </span>
+      </div>
+
       {/* Top KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-sm">
@@ -926,40 +1018,36 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             </div>
           )}
 
-          {/* Expenses Table */}
-          <div className="mt-4 overflow-x-auto">
+          {/* Expenses Cards (Mobile) + Table (Desktop) */}
+          <div className="mt-4">
             {filteredExpenses.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-800 py-10 text-center text-sm text-slate-500">
                 No expenses found for this period. Click "Add Expense" to record one.
               </div>
             ) : (
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-slate-800 text-xs uppercase text-slate-400">
-                    <th className="pb-2.5 font-medium">Date</th>
-                    <th className="pb-2.5 font-medium">Expense</th>
-                    <th className="pb-2.5 font-medium">Category</th>
-                    <th className="pb-2.5 text-right font-medium">Amount</th>
-                    <th className="pb-2.5 text-right font-medium">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60">
+              <>
+                {/* Mobile Card List */}
+                <div className="space-y-2.5 sm:hidden">
                   {filteredExpenses.map((exp) => (
-                    <tr key={exp.id} className="group hover:bg-slate-800/30">
-                      <td className="py-3 text-xs text-slate-400">{exp.date}</td>
-                      <td className="py-3">
-                        <div className="font-medium text-slate-100">{exp.title}</div>
+                    <div
+                      key={exp.id}
+                      className="flex items-start justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-semibold text-white">{exp.title}</div>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+                          <span>{exp.date}</span>
+                          <span>•</span>
+                          <span className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">
+                            {exp.category}
+                          </span>
+                        </div>
                         {exp.notes && (
-                          <div className="text-xs text-slate-500">{exp.notes}</div>
+                          <div className="mt-1 truncate text-xs text-slate-500">{exp.notes}</div>
                         )}
-                      </td>
-                      <td className="py-3">
-                        <span className="rounded-md bg-slate-800 px-2 py-0.5 text-xs text-slate-300">
-                          {exp.category}
-                        </span>
-                      </td>
-                      <td className="py-3 text-right">
-                        <div className="font-semibold text-white">
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <div className="text-sm font-bold text-white">
                           {formatMoney(exp.amount, exp.currency)}
                         </div>
                         {exp.currency !== displayCurrency && (
@@ -967,20 +1055,88 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                             ≈ {formatMoney(toDisplay(exp.amount, exp.currency), displayCurrency)}
                           </div>
                         )}
-                      </td>
-                      <td className="py-3 text-right">
-                        <button
-                          onClick={() => onDeleteExpense(exp.id)}
-                          title="Delete expense"
-                          className="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-400"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </td>
-                    </tr>
+                        <div className="mt-1.5 flex justify-end gap-1">
+                          <button
+                            onClick={() => startEditExpense(exp)}
+                            title="Edit expense"
+                            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            onClick={() => onDeleteExpense(exp.id)}
+                            title="Delete expense"
+                            className="rounded-lg p-1 text-slate-500 hover:bg-rose-500/10 hover:text-rose-400"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   ))}
-                </tbody>
-              </table>
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden overflow-x-auto sm:block">
+                  <table className="w-full text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-slate-800 text-xs uppercase text-slate-400">
+                        <th className="pb-2.5 font-medium">Date</th>
+                        <th className="pb-2.5 font-medium">Expense</th>
+                        <th className="pb-2.5 font-medium">Category</th>
+                        <th className="pb-2.5 text-right font-medium">Amount</th>
+                        <th className="pb-2.5 text-right font-medium">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/60">
+                      {filteredExpenses.map((exp) => (
+                        <tr key={exp.id} className="group hover:bg-slate-800/30">
+                          <td className="py-3 text-xs text-slate-400">{exp.date}</td>
+                          <td className="py-3">
+                            <div className="font-medium text-slate-100">{exp.title}</div>
+                            {exp.notes && (
+                              <div className="text-xs text-slate-500">{exp.notes}</div>
+                            )}
+                          </td>
+                          <td className="py-3">
+                            <span className="rounded-md bg-slate-800 px-2 py-0.5 text-xs text-slate-300">
+                              {exp.category}
+                            </span>
+                          </td>
+                          <td className="py-3 text-right">
+                            <div className="font-semibold text-white">
+                              {formatMoney(exp.amount, exp.currency)}
+                            </div>
+                            {exp.currency !== displayCurrency && (
+                              <div className="text-[11px] text-slate-500">
+                                ≈ {formatMoney(toDisplay(exp.amount, exp.currency), displayCurrency)}
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-3 text-right">
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                onClick={() => startEditExpense(exp)}
+                                title="Edit expense"
+                                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                onClick={() => onDeleteExpense(exp.id)}
+                                title="Delete expense"
+                                className="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-400"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
 
@@ -1021,36 +1177,88 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             {categoryBreakdown.length === 0 ? (
               <p className="text-xs text-slate-500">No spending recorded this month yet.</p>
             ) : (
-              <div className="space-y-3">
-                {categoryBreakdown.map(({ category: cat, spent, limit }) => {
-                  const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
-                  const over = limit > 0 && spent > limit;
+              <div className="space-y-4">
+                {/* Category Donut Chart */}
+                {(() => {
+                  const totalCat = categoryBreakdown.reduce((s, c) => s + c.spent, 0);
+                  if (totalCat <= 0) return null;
+                  const radius = 36;
+                  const circumference = 2 * Math.PI * radius;
+                  let offset = 0;
                   return (
-                    <div key={cat}>
-                      <div className="mb-1 flex justify-between text-xs">
-                        <span className="text-slate-300">{cat}</span>
-                        <span className={over ? 'font-semibold text-rose-400' : 'text-slate-400'}>
-                          {formatMoney(spent, displayCurrency)}
-                          {limit > 0 ? ` / ${formatMoney(limit, displayCurrency)}` : ''}
-                        </span>
+                    <div className="flex items-center gap-4 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                      <svg viewBox="0 0 100 100" className="h-24 w-24 shrink-0 -rotate-90">
+                        {categoryBreakdown.map((item, i) => {
+                          const frac = item.spent / totalCat;
+                          const dash = frac * circumference;
+                          const seg = (
+                            <circle
+                              key={item.category}
+                              cx="50"
+                              cy="50"
+                              r={radius}
+                              fill="transparent"
+                              stroke={DONUT_COLORS[i % DONUT_COLORS.length]}
+                              strokeWidth="14"
+                              strokeDasharray={`${dash} ${circumference - dash}`}
+                              strokeDashoffset={-offset}
+                            />
+                          );
+                          offset += dash;
+                          return seg;
+                        })}
+                      </svg>
+                      <div className="min-w-0 flex-1 space-y-1 text-[11px]">
+                        {categoryBreakdown.slice(0, 4).map((item, i) => (
+                          <div key={item.category} className="flex items-center justify-between gap-2">
+                            <span className="flex items-center gap-1.5 truncate text-slate-300">
+                              <span
+                                className="h-2 w-2 shrink-0 rounded-full"
+                                style={{ backgroundColor: DONUT_COLORS[i % DONUT_COLORS.length] }}
+                              />
+                              {item.category}
+                            </span>
+                            <span className="shrink-0 font-semibold text-white">
+                              {Math.round((item.spent / totalCat) * 100)}%
+                            </span>
+                          </div>
+                        ))}
                       </div>
-                      {limit > 0 && (
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-                          <div
-                            className={`h-full rounded-full ${
-                              over
-                                ? 'bg-rose-500'
-                                : pct > 80
-                                ? 'bg-amber-400'
-                                : 'bg-emerald-500'
-                            }`}
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                      )}
                     </div>
                   );
-                })}
+                })()}
+
+                <div className="space-y-3">
+                  {categoryBreakdown.map(({ category: cat, spent, limit }) => {
+                    const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
+                    const over = limit > 0 && spent > limit;
+                    return (
+                      <div key={cat}>
+                        <div className="mb-1 flex justify-between text-xs">
+                          <span className="text-slate-300">{cat}</span>
+                          <span className={over ? 'font-semibold text-rose-400' : 'text-slate-400'}>
+                            {formatMoney(spent, displayCurrency)}
+                            {limit > 0 ? ` / ${formatMoney(limit, displayCurrency)}` : ''}
+                          </span>
+                        </div>
+                        {limit > 0 && (
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                            <div
+                              className={`h-full rounded-full ${
+                                over
+                                  ? 'bg-rose-500'
+                                  : pct > 80
+                                  ? 'bg-amber-400'
+                                  : 'bg-emerald-500'
+                              }`}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>

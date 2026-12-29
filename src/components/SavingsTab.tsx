@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, PiggyBank, Plus, Target, Trash2 } from 'lucide-react';
+import { CheckCircle2, Pencil, PiggyBank, Plus, Target, Trash2 } from 'lucide-react';
 import type { Currency, SavingsGoal } from '../types';
 import {
   convertCurrency,
@@ -12,6 +12,10 @@ interface SavingsTabProps {
   displayCurrency: Currency;
   eurToInrRate: number;
   onAddGoal: (goal: Omit<SavingsGoal, 'id'>) => void;
+  onEditGoal: (
+    goalId: string,
+    updates: Partial<Pick<SavingsGoal, 'name' | 'targetAmount' | 'targetCurrency' | 'deadline' | 'notes'>>
+  ) => void;
   onDepositGoal: (goalId: string, amount: number, currency: Currency) => void;
   onToggleComplete: (goalId: string) => void;
   onDeleteGoal: (goalId: string) => void;
@@ -22,6 +26,7 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
   displayCurrency,
   eurToInrRate,
   onAddGoal,
+  onEditGoal,
   onDepositGoal,
   onToggleComplete,
   onDeleteGoal,
@@ -37,6 +42,13 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
   // Per-goal deposit inputs
   const [depositAmount, setDepositAmount] = useState<Record<string, string>>({});
   const [depositCurrency, setDepositCurrency] = useState<Record<string, Currency>>({});
+
+  // Inline edit goal state
+  const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editTarget, setEditTarget] = useState('');
+  const [editCurrency, setEditCurrency] = useState<Currency>('EUR');
+  const [editDeadline, setEditDeadline] = useState('');
 
   const totalEur = goals.reduce((s, g) => s + g.savedEur, 0);
   const totalInr = goals.reduce((s, g) => s + g.savedInr, 0);
@@ -239,6 +251,19 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
 
                   <div className="flex items-center gap-1.5">
                     <button
+                      onClick={() => {
+                        setEditingGoalId(editingGoalId === goal.id ? null : goal.id);
+                        setEditName(goal.name);
+                        setEditTarget(String(goal.targetAmount));
+                        setEditCurrency(goal.targetCurrency);
+                        setEditDeadline(goal.deadline || '');
+                      }}
+                      title="Edit target"
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    <button
                       onClick={() => onToggleComplete(goal.id)}
                       title={isComplete ? 'Completed' : 'Mark destination complete'}
                       className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold ${
@@ -258,6 +283,69 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
                     </button>
                   </div>
                 </div>
+
+                {editingGoalId === goal.id && (
+                  <div className="mt-3 grid grid-cols-1 gap-2 rounded-xl border border-amber-500/30 bg-slate-950/80 p-3 text-xs sm:grid-cols-2">
+                    <input
+                      type="text"
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      placeholder="Target name"
+                      className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                    />
+                    <div className="flex gap-1.5">
+                      <input
+                        type="number"
+                        step="any"
+                        min="1"
+                        value={editTarget}
+                        onChange={(e) => setEditTarget(e.target.value)}
+                        className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                      />
+                      <select
+                        value={editCurrency}
+                        onChange={(e) => setEditCurrency(e.target.value as Currency)}
+                        className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-white"
+                      >
+                        <option value="EUR">EUR</option>
+                        <option value="INR">INR</option>
+                      </select>
+                    </div>
+                    <input
+                      type="date"
+                      value={editDeadline}
+                      onChange={(e) => setEditDeadline(e.target.value)}
+                      className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                    />
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditingGoalId(null)}
+                        className="rounded-lg border border-slate-700 px-3 py-1 text-slate-300"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const t = parseFloat(editTarget);
+                          if (editName.trim() && Number.isFinite(t) && t > 0) {
+                            onEditGoal(goal.id, {
+                              name: editName.trim(),
+                              targetAmount: t,
+                              targetCurrency: editCurrency,
+                              deadline: editDeadline || undefined,
+                            });
+                            setEditingGoalId(null);
+                          }
+                        }}
+                        className="rounded-lg bg-amber-500 px-3 py-1 font-semibold text-slate-950"
+                      >
+                        Save
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {/* Progress Bar */}
                 <div className="mt-4">

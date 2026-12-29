@@ -1,21 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Check,
+  Copy,
   CreditCard,
   Download,
   LayoutDashboard,
   PiggyBank,
+  Plus,
   RotateCcw,
   Settings,
   Sliders,
   Trash,
   Upload,
+  X,
 } from 'lucide-react';
+import { EXPENSE_CATEGORIES } from './types';
 import type {
   AppState,
   BudgetAllocation,
   Currency,
   EmiLoan,
   Expense,
+  ExpenseCategory,
   IncomeEntry,
   RecurringBill,
   SavingsGoal,
@@ -38,10 +44,59 @@ function uid(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+function encodeSyncCode(state: AppState): string {
+  const json = JSON.stringify(state);
+  const bytes = new TextEncoder().encode(json);
+  let bin = '';
+  bytes.forEach((b) => {
+    bin += String.fromCharCode(b);
+  });
+  return btoa(bin);
+}
+
+function decodeSyncCode(code: string): AppState | null {
+  try {
+    const bin = atob(code.trim());
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    const json = new TextDecoder().decode(bytes);
+    const parsed = JSON.parse(json) as AppState;
+    if (parsed && Array.isArray(parsed.expenses) && Array.isArray(parsed.emis)) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export function App() {
   const [state, setState] = useState<AppState>(() => loadState());
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [showSettings, setShowSettings] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [syncInput, setSyncInput] = useState('');
+
+  // Floating Quick-Add Expense Modal
+  const [showFabModal, setShowFabModal] = useState(false);
+  const [fabTitle, setFabTitle] = useState('');
+  const [fabAmount, setFabAmount] = useState('');
+  const [fabCurrency, setFabCurrency] = useState<Currency>(state.displayCurrency);
+  const [fabCategory, setFabCategory] = useState<ExpenseCategory>('Food & Dining');
+  const [fabDate, setFabDate] = useState(getTodayISO());
+  const [fabNotes, setFabNotes] = useState('');
+
+  const notify = (msg: string) => {
+    setToast(msg);
+  };
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2600);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   useEffect(() => {
     saveState(state);
@@ -52,6 +107,15 @@ export function App() {
       ...prev,
       expenses: [{ ...exp, id: uid('exp') }, ...prev.expenses],
     }));
+    notify(`Added expense: ${exp.title}`);
+  };
+
+  const handleEditExpense = (updated: Expense) => {
+    setState((prev) => ({
+      ...prev,
+      expenses: prev.expenses.map((e) => (e.id === updated.id ? updated : e)),
+    }));
+    notify(`Updated: ${updated.title}`);
   };
 
   const handleDeleteExpense = (id: string) => {
@@ -59,6 +123,7 @@ export function App() {
       ...prev,
       expenses: prev.expenses.filter((e) => e.id !== id),
     }));
+    notify('Expense removed');
   };
 
   const handleAddEmi = (loan: Omit<EmiLoan, 'id'>) => {
@@ -76,6 +141,7 @@ export function App() {
         ...prev.emis,
       ],
     }));
+    notify(`Added loan: ${loan.name}`);
   };
 
   const handleSyncEmiPastMonths = (emiId: string) => {
@@ -91,6 +157,7 @@ export function App() {
         };
       }),
     }));
+    notify('Synced past months to Paid');
   };
 
   const handlePayEmi = (emiId: string) => {
@@ -98,11 +165,11 @@ export function App() {
       const loan = prev.emis.find((l) => l.id === emiId);
       if (!loan) return prev;
       const summary = calculateEmiSummary(loan);
-      if (summary.remainingPrincipal <= 0.01 || loan.paidMonths >= loan.tenureMonths) {
+      if (summary.remainingPrincipal <= 0.01 || loan.paidMonths >= summary.totalEffectiveMonths) {
         return prev;
       }
       const nextMonthNum = loan.paidMonths + 1;
-      const nextRow = summary.schedule.find((r) => r.month === nextMonthNum);
+      const nextRow = summary.schedule.find((r) => !r.isPreEmiRow && r.month === nextMonthNum);
       const emiAmount = nextRow ? nextRow.emi : summary.monthlyEmi;
 
       const emiExpense: Expense = {
@@ -112,7 +179,7 @@ export function App() {
         currency: loan.currency,
         category: 'EMI & Loan',
         date: getTodayISO(),
-        notes: `Principal & Interest reducing-balance payment`,
+        notes: 'Principal & Interest reducing-balance payment',
         emiId: loan.id,
       };
 
@@ -124,6 +191,7 @@ export function App() {
         expenses: [emiExpense, ...prev.expenses],
       };
     });
+    notify('Monthly EMI recorded & logged');
   };
 
   const handlePrepayEmi = (emiId: string, amount: number, notes?: string) => {
@@ -160,6 +228,7 @@ export function App() {
         expenses: [prepayExpense, ...prev.expenses],
       };
     });
+    notify('Extra principal payment added');
   };
 
   const handleDeleteExtraPayment = (emiId: string, paymentId: string) => {
@@ -176,6 +245,7 @@ export function App() {
         };
       }),
     }));
+    notify('Extra payment removed');
   };
 
   const handlePayPreEmi = (emiId: string) => {
@@ -204,6 +274,7 @@ export function App() {
         expenses: [preEmiExpense, ...prev.expenses],
       };
     });
+    notify('Pre-EMI payment recorded');
   };
 
   const handleTogglePreEmi = (emiId: string) => {
@@ -213,6 +284,7 @@ export function App() {
         l.id === emiId ? { ...l, isPreEmi: !l.isPreEmi } : l
       ),
     }));
+    notify('Loan mode switched');
   };
 
   const handleUpdatePreEmiSettings = (
@@ -249,6 +321,7 @@ export function App() {
           : { ...l, paidMonths: targetCount };
       }),
     }));
+    notify(currentlyPaid ? 'Marked Not Paid' : 'Marked Paid');
   };
 
   const handleDeleteEmi = (emiId: string) => {
@@ -256,6 +329,7 @@ export function App() {
       ...prev,
       emis: prev.emis.filter((l) => l.id !== emiId),
     }));
+    notify('Loan removed');
   };
 
   const handleAddGoal = (goal: Omit<SavingsGoal, 'id'>) => {
@@ -263,6 +337,20 @@ export function App() {
       ...prev,
       savingsGoals: [{ ...goal, id: uid('goal') }, ...prev.savingsGoals],
     }));
+    notify(`Created target: ${goal.name}`);
+  };
+
+  const handleEditGoal = (
+    goalId: string,
+    updates: Partial<Pick<SavingsGoal, 'name' | 'targetAmount' | 'targetCurrency' | 'deadline' | 'notes'>>
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      savingsGoals: prev.savingsGoals.map((g) =>
+        g.id === goalId ? { ...g, ...updates } : g
+      ),
+    }));
+    notify('Savings target updated');
   };
 
   const handleDepositGoal = (goalId: string, amount: number, currency: Currency) => {
@@ -277,6 +365,7 @@ export function App() {
         };
       }),
     }));
+    notify('Deposit added to savings');
   };
 
   const handleToggleGoalComplete = (goalId: string) => {
@@ -293,6 +382,7 @@ export function App() {
       ...prev,
       savingsGoals: prev.savingsGoals.filter((g) => g.id !== goalId),
     }));
+    notify('Savings target removed');
   };
 
   const handleUpdateSalary = (amount: number, currency: Currency) => {
@@ -301,6 +391,7 @@ export function App() {
       monthlySalaryAmount: amount,
       monthlySalaryCurrency: currency,
     }));
+    notify('Monthly salary updated');
   };
 
   const handleAddIncome = (income: Omit<IncomeEntry, 'id'>) => {
@@ -308,6 +399,7 @@ export function App() {
       ...prev,
       incomes: [{ ...income, id: uid('inc') }, ...prev.incomes],
     }));
+    notify(`Logged income: ${income.title}`);
   };
 
   const handleDeleteIncome = (id: string) => {
@@ -327,6 +419,7 @@ export function App() {
           : [...prev.budgets, budget],
       };
     });
+    notify(`Budget updated: ${budget.category}`);
   };
 
   const handleAddRecurring = (bill: Omit<RecurringBill, 'id'>) => {
@@ -334,6 +427,7 @@ export function App() {
       ...prev,
       recurringBills: [...prev.recurringBills, { ...bill, id: uid('rec') }],
     }));
+    notify(`Added recurring bill: ${bill.title}`);
   };
 
   const handleLogRecurring = (bill: RecurringBill) => {
@@ -371,6 +465,7 @@ export function App() {
     a.download = `savewise-expenses-${getTodayISO()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+    notify('Exported CSV');
   };
 
   const exportJson = () => {
@@ -381,6 +476,7 @@ export function App() {
     a.download = `savewise-backup-${getTodayISO()}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    notify('JSON Backup downloaded');
   };
 
   const importJson = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -393,39 +489,82 @@ export function App() {
         if (parsed && Array.isArray(parsed.expenses)) {
           setState(parsed);
           setShowSettings(false);
+          notify('Data restored from JSON');
         }
       } catch {
-        // Invalid file ignored
+        notify('Invalid JSON file');
       }
     };
     reader.readAsText(file);
   };
 
+  const handleCopySyncCode = async () => {
+    try {
+      const code = encodeSyncCode(state);
+      await navigator.clipboard.writeText(code);
+      notify('Sync code copied! Paste it on your other device.');
+    } catch {
+      notify('Could not copy automatically');
+    }
+  };
+
+  const handleApplySyncCode = () => {
+    const decoded = decodeSyncCode(syncInput);
+    if (!decoded) {
+      notify('Invalid sync code');
+      return;
+    }
+    setState(decoded);
+    setSyncInput('');
+    setShowSettings(false);
+    notify('Synced data successfully!');
+  };
+
+  const handleFabSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const num = parseFloat(fabAmount);
+    if (!fabTitle.trim() || !Number.isFinite(num) || num <= 0) return;
+    handleAddExpense({
+      title: fabTitle.trim(),
+      amount: num,
+      currency: fabCurrency,
+      category: fabCategory,
+      date: fabDate,
+      notes: fabNotes.trim() || undefined,
+    });
+    setFabTitle('');
+    setFabAmount('');
+    setFabNotes('');
+    setShowFabModal(false);
+  };
+
+  const navItems: [Tab, string, string, React.ComponentType<{ className?: string }>][] = [
+    ['overview', 'Overview', 'Overview', LayoutDashboard],
+    ['emi', 'EMI & Loans', 'EMIs', CreditCard],
+    ['savings', 'Savings Targets', 'Savings', PiggyBank],
+    ['salary', 'Salary & Budgets', 'Salary', Sliders],
+  ];
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       {/* Top Navbar */}
       <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 font-bold text-slate-950 shadow-lg shadow-emerald-500/20">
               S
             </div>
             <div>
               <h1 className="text-base font-bold tracking-tight text-white">SaveWise</h1>
-              <p className="text-[11px] text-slate-400">EUR (€) & INR (₹) Finance & EMI Tracker</p>
+              <p className="hidden text-[11px] text-slate-400 sm:block">
+                EUR (€) & INR (₹) Finance & EMI Tracker
+              </p>
             </div>
           </div>
 
-          {/* Navigation Tabs */}
-          <nav className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-slate-900/90 p-1">
-            {(
-              [
-                ['overview', 'Overview', LayoutDashboard],
-                ['emi', 'EMI & Loans', CreditCard],
-                ['savings', 'Savings Targets', PiggyBank],
-                ['salary', 'Salary & Budgets', Sliders],
-              ] as [Tab, string, React.ComponentType<{ className?: string }>][]
-            ).map(([id, label, Icon]) => (
+          {/* Desktop Navigation Tabs */}
+          <nav className="hidden items-center gap-1 rounded-xl border border-slate-800 bg-slate-900/90 p-1 md:flex">
+            {navItems.map(([id, label, , Icon]) => (
               <button
                 key={id}
                 onClick={() => setActiveTab(id)}
@@ -462,69 +601,99 @@ export function App() {
             <button
               onClick={() => setShowSettings((v) => !v)}
               className="rounded-xl border border-slate-800 bg-slate-900 p-2 text-slate-300 hover:bg-slate-800 hover:text-white"
-              title="Exchange Rate & Backup Settings"
+              title="Settings, Sync & Backup"
             >
               <Settings className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        {/* Settings Bar */}
+        {/* Settings & Device Sync Bar */}
         {showSettings && (
-          <div className="border-t border-slate-800 bg-slate-900/95 px-4 py-3 sm:px-6">
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="text-slate-400">Exchange Rate: 1 EUR =</span>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="1"
-                  value={state.eurToInrRate}
-                  onChange={(e) => {
-                    const v = parseFloat(e.target.value);
-                    if (Number.isFinite(v) && v > 0) {
-                      setState((p) => ({ ...p, eurToInrRate: v }));
-                    }
-                  }}
-                  className="w-20 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-white"
-                />
-                <span className="text-slate-400">INR</span>
+          <div className="border-t border-slate-800 bg-slate-900/95 px-4 py-3.5 sm:px-6">
+            <div className="mx-auto flex max-w-7xl flex-col gap-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-slate-400">Exchange Rate: 1 EUR =</span>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="1"
+                    value={state.eurToInrRate}
+                    onChange={(e) => {
+                      const v = parseFloat(e.target.value);
+                      if (Number.isFinite(v) && v > 0) {
+                        setState((p) => ({ ...p, eurToInrRate: v }));
+                      }
+                    }}
+                    className="w-20 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-white"
+                  />
+                  <span className="text-slate-400">INR</span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={handleCopySyncCode}
+                    className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 font-semibold text-emerald-300 hover:bg-emerald-500/20"
+                  >
+                    <Copy className="h-3.5 w-3.5" /> Copy Sync Code
+                  </button>
+                  <button
+                    onClick={exportCsv}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-3 py-1.5 text-slate-200 hover:bg-slate-800"
+                  >
+                    <Download className="h-3.5 w-3.5" /> Export CSV
+                  </button>
+                  <button
+                    onClick={exportJson}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-3 py-1.5 text-slate-200 hover:bg-slate-800"
+                  >
+                    <Download className="h-3.5 w-3.5" /> Backup JSON
+                  </button>
+                  <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-700 px-3 py-1.5 text-slate-200 hover:bg-slate-800">
+                    <Upload className="h-3.5 w-3.5" /> Restore JSON
+                    <input type="file" accept=".json" onChange={importJson} className="hidden" />
+                  </label>
+                  <button
+                    onClick={() => {
+                      setState(createDemoState());
+                      setShowSettings(false);
+                      notify('Loaded demo data');
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-3 py-1.5 text-amber-300 hover:bg-slate-800"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" /> Load Demo
+                  </button>
+                  <button
+                    onClick={() => {
+                      setState(createEmptyState());
+                      setShowSettings(false);
+                      notify('Cleared all data');
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 px-3 py-1.5 text-rose-400 hover:bg-rose-500/10"
+                  >
+                    <Trash className="h-3.5 w-3.5" /> Clear All
+                  </button>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              {/* Quick Paste Sync Code */}
+              <div className="flex flex-wrap items-center gap-2 border-t border-slate-800 pt-2.5">
+                <span className="text-slate-400">Sync from another device:</span>
+                <input
+                  type="text"
+                  placeholder="Paste Sync Code here..."
+                  value={syncInput}
+                  onChange={(e) => setSyncInput(e.target.value)}
+                  className="min-w-[200px] flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                />
                 <button
-                  onClick={exportCsv}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-3 py-1.5 text-slate-200 hover:bg-slate-800"
+                  type="button"
+                  onClick={handleApplySyncCode}
+                  disabled={!syncInput.trim()}
+                  className="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-500 disabled:opacity-40"
                 >
-                  <Download className="h-3.5 w-3.5" /> Export CSV
-                </button>
-                <button
-                  onClick={exportJson}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-3 py-1.5 text-slate-200 hover:bg-slate-800"
-                >
-                  <Download className="h-3.5 w-3.5" /> Backup JSON
-                </button>
-                <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-700 px-3 py-1.5 text-slate-200 hover:bg-slate-800">
-                  <Upload className="h-3.5 w-3.5" /> Restore JSON
-                  <input type="file" accept=".json" onChange={importJson} className="hidden" />
-                </label>
-                <button
-                  onClick={() => {
-                    setState(createDemoState());
-                    setShowSettings(false);
-                  }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-3 py-1.5 text-amber-300 hover:bg-slate-800"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" /> Load Demo
-                </button>
-                <button
-                  onClick={() => {
-                    setState(createEmptyState());
-                    setShowSettings(false);
-                  }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 px-3 py-1.5 text-rose-400 hover:bg-rose-500/10"
-                >
-                  <Trash className="h-3.5 w-3.5" /> Clear All
+                  Apply Sync
                 </button>
               </div>
             </div>
@@ -533,11 +702,12 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 pb-24 pt-5 sm:px-6 md:pb-8">
         {activeTab === 'overview' && (
           <OverviewTab
             state={state}
             onAddExpense={handleAddExpense}
+            onEditExpense={handleEditExpense}
             onDeleteExpense={handleDeleteExpense}
             onPayEmi={handlePayEmi}
             onPayPreEmi={handlePayPreEmi}
@@ -567,6 +737,7 @@ export function App() {
             displayCurrency={state.displayCurrency}
             eurToInrRate={state.eurToInrRate}
             onAddGoal={handleAddGoal}
+            onEditGoal={handleEditGoal}
             onDepositGoal={handleDepositGoal}
             onToggleComplete={handleToggleGoalComplete}
             onDeleteGoal={handleDeleteGoal}
@@ -585,6 +756,142 @@ export function App() {
           />
         )}
       </main>
+
+      {/* Floating Quick-Add Expense Button */}
+      <button
+        type="button"
+        onClick={() => {
+          setFabCurrency(state.displayCurrency);
+          setFabDate(getTodayISO());
+          setShowFabModal(true);
+        }}
+        title="Quick Add Expense"
+        className="fixed bottom-20 right-4 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-emerald-500 text-slate-950 shadow-xl shadow-emerald-500/30 transition hover:scale-105 hover:bg-emerald-400 md:bottom-6 md:right-6"
+      >
+        <Plus className="h-6 w-6 stroke-[2.5]" />
+      </button>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-800 bg-slate-950/95 backdrop-blur-md md:hidden">
+        <div className="grid grid-cols-4">
+          {navItems.map(([id, , shortLabel, Icon]) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                onClick={() => setActiveTab(id)}
+                className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium transition ${
+                  active ? 'text-emerald-400' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Icon className={`h-5 w-5 ${active ? 'text-emerald-400' : ''}`} />
+                <span>{shortLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Quick-Add Expense Modal */}
+      {showFabModal && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-xs sm:items-center sm:p-4">
+          <form
+            onSubmit={handleFabSubmit}
+            className="w-full max-w-md rounded-t-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl sm:rounded-2xl"
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-base font-bold text-white">Quick Add Expense</h3>
+              <button
+                type="button"
+                onClick={() => setShowFabModal(false)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="space-y-3">
+              <input
+                type="text"
+                placeholder="What did you spend on?"
+                value={fabTitle}
+                onChange={(e) => setFabTitle(e.target.value)}
+                required
+                autoFocus
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              />
+              <div className="flex gap-2">
+                <input
+                  type="number"
+                  step="any"
+                  min="0"
+                  placeholder="Amount"
+                  value={fabAmount}
+                  onChange={(e) => setFabAmount(e.target.value)}
+                  required
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                />
+                <select
+                  value={fabCurrency}
+                  onChange={(e) => setFabCurrency(e.target.value as Currency)}
+                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                >
+                  <option value="EUR">EUR (€)</option>
+                  <option value="INR">INR (₹)</option>
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  value={fabCategory}
+                  onChange={(e) => setFabCategory(e.target.value as ExpenseCategory)}
+                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                >
+                  {EXPENSE_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="date"
+                  value={fabDate}
+                  onChange={(e) => setFabDate(e.target.value)}
+                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                />
+              </div>
+              <input
+                type="text"
+                placeholder="Notes (optional)"
+                value={fabNotes}
+                onChange={(e) => setFabNotes(e.target.value)}
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              />
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowFabModal(false)}
+                className="rounded-xl border border-slate-700 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="rounded-xl bg-emerald-600 px-5 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
+              >
+                Save Expense
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Action Toast */}
+      {toast && (
+        <div className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-emerald-500/30 bg-slate-900 px-4 py-2 text-xs font-medium text-white shadow-xl md:bottom-6">
+          <Check className="h-3.5 w-3.5 text-emerald-400" />
+          <span>{toast}</span>
+        </div>
+      )}
     </div>
   );
 }
